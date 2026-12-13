@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Cryptogram: Number & Word Game</title>
+<title>Code Wheel & Puzzle</title>
 <style>
   :root {
     --bg-cream: #F6F0DF;
@@ -14,9 +14,7 @@
     --tile-border: #8C7B60;
     --text-dark: #1E1B16;
     --accent-gold: #E5A922;
-    --ring-outer: #E8DEC8;
-    --ring-mid: #EFE7D6;
-    --ring-inner: #F7F2E7;
+    --danger-red: #D62828;
   }
 
   * {
@@ -58,7 +56,6 @@
     display: none;
     flex-direction: column;
     padding: 16px;
-    transition: opacity 0.25s ease;
   }
 
   .screen.active {
@@ -200,7 +197,6 @@
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 3px 0 #B5A588;
-    position: relative;
   }
 
   .lvl-card.unlocked {
@@ -237,14 +233,26 @@
     padding: 12px 14px 14px;
   }
 
+  .status-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
   .level-pill {
     background: var(--card-green);
     color: #FFF9E6;
-    padding: 6px 16px;
+    padding: 4px 14px;
     border-radius: 20px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13px;
     letter-spacing: 0.5px;
+  }
+
+  .hearts-bar {
+    font-size: 15px;
+    letter-spacing: 3px;
   }
 
   /* PHRASE BOARD */
@@ -254,8 +262,8 @@
     flex-wrap: wrap;
     justify-content: center;
     align-content: center;
-    gap: 14px 16px;
-    padding: 8px 4px;
+    gap: 12px 14px;
+    padding: 6px 4px;
     overflow-y: auto;
   }
 
@@ -298,12 +306,18 @@
     transform: translateY(-2px);
   }
 
-  .letter-cell.same-num .char-box {
-    background: #F4D58D;
+  .letter-cell.wrong .char-box {
+    background: #F8D7DA;
+    border-color: var(--danger-red);
+    color: var(--danger-red);
+    animation: shake 0.35s ease;
   }
 
-  .letter-cell.filled.same-num .char-box {
-    background: var(--tile-filled);
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-4px); }
   }
 
   .num-label {
@@ -317,19 +331,19 @@
   .clue-banner {
     background: var(--card-green);
     border-radius: 16px;
-    padding: 12px 16px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin: 6px 0;
+    gap: 10px;
+    margin: 4px 0;
     box-shadow: 0 4px 12px rgba(18, 49, 43, 0.2);
   }
 
   .clue-text {
     font-family: Georgia, serif;
     color: #FFFDF7;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
     flex: 1;
     line-height: 1.25;
@@ -348,14 +362,14 @@
   }
 
   .clue-box {
-    width: 34px;
-    height: 38px;
+    width: 32px;
+    height: 36px;
     background: var(--tile-clue);
     border-radius: 7px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
     color: var(--text-dark);
     border: 2px solid transparent;
@@ -379,7 +393,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding-top: 4px;
+    padding-top: 2px;
     position: relative;
   }
 
@@ -393,8 +407,8 @@
   }
 
   .wheel-wrapper {
-    width: 246px;
-    height: 246px;
+    width: 242px;
+    height: 242px;
     position: relative;
     border-radius: 50%;
     touch-action: none;
@@ -413,7 +427,7 @@
     align-items: center;
     position: absolute;
     bottom: 4px;
-    padding: 0 8px;
+    padding: 0 6px;
     pointer-events: none;
   }
 
@@ -422,7 +436,7 @@
     background: #EAE0CA;
     border: 2px solid #B5A588;
     border-radius: 12px;
-    padding: 8px 14px;
+    padding: 8px 13px;
     font-size: 13px;
     font-weight: 800;
     color: var(--text-dark);
@@ -439,7 +453,7 @@
   .modal-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(18, 49, 43, 0.72);
+    background: rgba(18, 49, 43, 0.78);
     display: none;
     align-items: center;
     justify-content: center;
@@ -459,7 +473,7 @@
     width: 100%;
     max-width: 340px;
     text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.28);
   }
 
   .modal-title {
@@ -467,7 +481,14 @@
     font-size: 24px;
     font-weight: 800;
     color: var(--card-green);
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+  }
+
+  .modal-desc {
+    font-size: 15px;
+    color: #4A4235;
+    margin-bottom: 18px;
+    line-height: 1.4;
   }
 
   .setting-row {
@@ -502,11 +523,24 @@
     border: 2px solid #9E7316;
     color: var(--text-dark);
     padding: 14px;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     border-radius: 14px;
     cursor: pointer;
     box-shadow: 0 4px 0 #9E7316;
+    margin-bottom: 10px;
+  }
+
+  .modal-secondary-btn {
+    width: 100%;
+    background: transparent;
+    border: 2px solid #B5A588;
+    color: #5C5242;
+    padding: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
   }
 
   .solved-quote {
@@ -519,6 +553,42 @@
     font-weight: 700;
     color: var(--card-green);
     margin-bottom: 18px;
+  }
+
+  /* AD OVERLAY SCREEN */
+  .ad-screen-box {
+    background: #111;
+    color: #FFF;
+    border-radius: 18px;
+    padding: 28px 20px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    border: 2px solid #444;
+  }
+
+  .ad-badge {
+    display: inline-block;
+    background: #EAB338;
+    color: #111;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  .ad-timer-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 4px solid #EAB338;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    margin: 16px auto;
   }
 </style>
 </head>
@@ -535,13 +605,13 @@
 
     <div class="home-center">
       <div class="logo-badge">
-        <div class="logo-tile">F<span>7</span></div>
-        <div class="logo-tile" style="background:#FFF9E6;">?<span>1</span></div>
-        <div class="logo-tile">N<span>12</span></div>
-        <div class="logo-tile">D<span>5</span></div>
+        <div class="logo-tile">C<span>3</span></div>
+        <div class="logo-tile" style="background:#FFF9E6;">O<span>15</span></div>
+        <div class="logo-tile">D<span>4</span></div>
+        <div class="logo-tile">E<span>5</span></div>
       </div>
-      <h1 class="game-title">Cryptogram:<br>Number & Word</h1>
-      <p class="game-subtitle">Crack the secret code across 100 levels</p>
+      <h1 class="game-title">Code Wheel<br>& Puzzle</h1>
+      <p class="game-subtitle" id="home-level-count">Crack the secret code across 100 levels</p>
       <button class="start-btn" onclick="showScreen('level-screen')">START</button>
     </div>
 
@@ -564,7 +634,10 @@
   <div id="game-screen" class="screen">
     <div class="top-bar">
       <button class="icon-btn" onclick="showScreen('level-screen')">←</button>
-      <div class="level-pill" id="level-header">LEVEL 1 • EASY</div>
+      <div class="status-center">
+        <div class="level-pill" id="level-header">LEVEL 1 • EASY</div>
+        <div class="hearts-bar" id="hearts-bar">❤️❤️❤️</div>
+      </div>
       <button class="icon-btn" onclick="openSettings()">⚙️</button>
     </div>
 
@@ -602,6 +675,27 @@
     </div>
   </div>
 
+  <!-- 3 MISTAKES -> WATCH AD MODAL -->
+  <div class="modal-overlay" id="gameover-modal">
+    <div class="modal-card">
+      <div class="modal-title" style="color:#D62828;">💔 3 Wrong Moves!</div>
+      <p class="modal-desc">Aapne 3 baar galat letter chuna hai. Game jaari rakhne ke liye ek chhota Ad dekhein.</p>
+      <button class="modal-primary-btn" onclick="triggerRewardedAd()">🎬 Watch Ad & Continue</button>
+      <button class="modal-secondary-btn" onclick="restartCurrentLevel()">↻ Restart Level</button>
+    </div>
+  </div>
+
+  <!-- REWARDED AD PLAYER MODAL -->
+  <div class="modal-overlay" id="ad-player-modal">
+    <div class="ad-screen-box">
+      <div class="ad-badge">SPONSORED AD</div>
+      <h3 style="margin-bottom:8px;">Code Wheel & Puzzle</h3>
+      <p style="font-size:13px; color:#CCC;">Reward unlocking in...</p>
+      <div class="ad-timer-circle" id="ad-countdown">5</div>
+      <p style="font-size:12px; color:#888;">(Yahan aap apna AdMob / AdSense Ad SDK code integrate kar sakte hain)</p>
+    </div>
+  </div>
+
   <!-- LEVEL COMPLETE MODAL -->
   <div class="modal-overlay" id="win-modal">
     <div class="modal-card">
@@ -614,47 +708,13 @@
 </div>
 
 <script>
-/* ================= SOUND ENGINE (Web Audio API) ================= */
-let soundEnabled = true;
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-function playTone(freq, type = 'sine', duration = 0.08, vol = 0.12) {
-  if (!soundEnabled) return;
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
-}
-
-const sfx = {
-  click: () => playTone(520, 'triangle', 0.06, 0.1),
-  tick: () => playTone(340, 'sine', 0.03, 0.05),
-  place: () => playTone(680, 'sine', 0.09, 0.12),
-  win: () => {
-    playTone(523.25, 'triangle', 0.12, 0.15);
-    setTimeout(() => playTone(659.25, 'triangle', 0.12, 0.15), 110);
-    setTimeout(() => playTone(783.99, 'triangle', 0.25, 0.15), 220);
-  }
-};
-
-function toggleSound() {
-  soundEnabled = !soundEnabled;
-  const btn = document.getElementById('sound-toggle-btn');
-  btn.textContent = soundEnabled ? 'ON' : 'OFF';
-  btn.classList.toggle('off', !soundEnabled);
-  if (soundEnabled) sfx.click();
-}
-
-/* ================= 100 LEVELS DATABASE (EASY -> VERY HARD) ================= */
+/* =====================================================================
+   LEVELS DATABASE (100 LEVELS: EASY -> VERY HARD)
+   Naye levels add karne ke liye bas is array ke end mein naya object jodein:
+   { phrase: "YOUR NEW SENTENCE", clueText: "Hint text", clueWord: "WORD" }
+   ===================================================================== */
 const LEVELS_DATA = [
-  // 1 - 25: EASY (Short phrases + clear clue)
+  // 1 - 25: EASY
   { phrase: "DARE GREATLY AND SEE WHAT UNFOLDS", clueText: "After night", clueWord: "DAY" },
   { phrase: "GOOD DOGS LOVE LONG WALKS", clueText: "Not a cat", clueWord: "DOG" },
   { phrase: "BRIGHT SUN SHINES ALL DAY", clueText: "Star in sky", clueWord: "SUN" },
@@ -681,7 +741,7 @@ const LEVELS_DATA = [
   { phrase: "FAST TRAINS CROSS HIGH BRIDGES", clueText: "Very quick", clueWord: "FAST" },
   { phrase: "STARS GLOW IN THE DARK SKY", clueText: "Night lights", clueWord: "STARS" },
 
-  // 26 - 50: MEDIUM (Inspiring sayings)
+  // 26 - 50: MEDIUM
   { phrase: "ACTION IS THE KEY TO ALL SUCCESS", clueText: "Opens a lock", clueWord: "KEY" },
   { phrase: "EVERY CLOUD HAS A SILVER LINING", clueText: "Precious metal", clueWord: "SILVER" },
   { phrase: "PATIENCE AND TIME DO MORE THAN FORCE", clueText: "Clock ticks", clueWord: "TIME" },
@@ -708,7 +768,7 @@ const LEVELS_DATA = [
   { phrase: "BELIEVE YOU CAN AND YOU ARE HALFWAY", clueText: "Fifty percent", clueWord: "HALFWAY" },
   { phrase: "MISTAKES ARE PROOF THAT YOU ARE TRYING", clueText: "Errors", clueWord: "MISTAKES" },
 
-  // 51 - 75: HARD (Longer quotes & fewer pre-filled letters)
+  // 51 - 75: HARD
   { phrase: "THE JOURNEY OF A THOUSAND MILES BEGINS WITH ONE STEP", clueText: "Long trip", clueWord: "JOURNEY" },
   { phrase: "SUCCESS IS WALKING FROM FAILURE TO FAILURE WITH ENTHUSIASM", clueText: "Opposite of win", clueWord: "FAILURE" },
   { phrase: "IN THE MIDDLE OF DIFFICULTY LIES GREAT OPPORTUNITY", clueText: "Center point", clueWord: "MIDDLE" },
@@ -735,14 +795,14 @@ const LEVELS_DATA = [
   { phrase: "WHATEVER YOU ARE BE A GOOD ONE AND STAY HUMBLE", clueText: "Modest", clueWord: "HUMBLE" },
   { phrase: "OPPORTUNITIES DO NOT HAPPEN YOU CREATE THEM YOURSELF", clueText: "Make something", clueWord: "CREATE" },
 
-  // 76 - 100: VERY HARD (Complex vocabulary + minimal hints)
+  // 76 - 100: VERY HARD
   { phrase: "PERSEVERANCE IS NOT A LONG RACE IT IS MANY SHORT RACES ONE AFTER ANOTHER", clueText: "Not tall or long", clueWord: "SHORT" },
   { phrase: "THE GREATEST GLORY IN LIVING LIES NOT IN NEVER FALLING BUT IN RISING", clueText: "High honor", clueWord: "GLORY" },
   { phrase: "TELL ME AND I FORGET TEACH ME AND I REMEMBER INVOLVE ME AND I LEARN", clueText: "Keep in memory", clueWord: "REMEMBER" },
   { phrase: "IT IS ALWAYS IMPOSSIBLE UNTIL SOMEONE BRAVE ACTUALLY GETS IT DONE", clueText: "Cannot be done", clueWord: "IMPOSSIBLE" },
   { phrase: "THE FUTURE BELONGS TO THOSE WHO BELIEVE IN THE BEAUTY OF THEIR DREAMS", clueText: "Time ahead", clueWord: "FUTURE" },
   { phrase: "SUCCESS USUALLY COMES TO THOSE WHO ARE TOO BUSY TO BE LOOKING FOR IT", clueText: "Occupied", clueWord: "BUSY" },
-  { phrase: "DONOT LET YESTERDAY TAKE UP TOO MUCH OF TODAY AND TOMORROW", clueText: "Day before today", clueWord: "YESTERDAY" },
+  { phrase: "DO NOT LET YESTERDAY TAKE UP TOO MUCH OF TODAY AND TOMORROW", clueText: "Day before today", clueWord: "YESTERDAY" },
   { phrase: "YOU MISS ONE HUNDRED PERCENT OF THE SHOTS YOU NEVER TAKE", clueText: "Ten times ten", clueWord: "HUNDRED" },
   { phrase: "WHETHER YOU THINK YOU CAN OR THINK YOU CANNOT YOU ARE RIGHT", clueText: "Correct", clueWord: "RIGHT" },
   { phrase: "I HAVE NOT FAILED I HAVE JUST FOUND TEN THOUSAND WAYS THAT DO NOT WORK", clueText: "Discovered", clueWord: "FOUND" },
@@ -763,20 +823,70 @@ const LEVELS_DATA = [
   { phrase: "MASTERING OTHERS IS STRENGTH MASTERING YOURSELF IS TRUE POWER", clueText: "Physical might", clueWord: "STRENGTH" }
 ];
 
+/* ================= SOUND ENGINE ================= */
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, type = 'sine', duration = 0.08, vol = 0.12) {
+  if (!soundEnabled) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+const sfx = {
+  click: () => playTone(520, 'triangle', 0.06, 0.1),
+  tick: () => playTone(340, 'sine', 0.03, 0.05),
+  place: () => playTone(680, 'sine', 0.09, 0.12),
+  wrong: () => {
+    playTone(190, 'sawtooth', 0.15, 0.14);
+    setTimeout(() => playTone(150, 'sawtooth', 0.2, 0.14), 120);
+  },
+  win: () => {
+    playTone(523.25, 'triangle', 0.12, 0.15);
+    setTimeout(() => playTone(659.25, 'triangle', 0.12, 0.15), 110);
+    setTimeout(() => playTone(783.99, 'triangle', 0.25, 0.15), 220);
+  }
+};
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('sound-toggle-btn');
+  btn.textContent = soundEnabled ? 'ON' : 'OFF';
+  btn.classList.toggle('off', !soundEnabled);
+  if (soundEnabled) sfx.click();
+}
+
 /* ================= GAME STATE ================= */
-let unlockedLevel = parseInt(localStorage.getItem('crypto_unlocked') || '1', 10);
-let completedLevels = JSON.parse(localStorage.getItem('crypto_completed') || '[]');
+const TOTAL_LEVELS = LEVELS_DATA.length;
+document.getElementById('home-level-count').textContent = `Crack the secret code across ${TOTAL_LEVELS} levels`;
+
+let unlockedLevel = parseInt(localStorage.getItem('cwp_unlocked') || '1', 10);
+let completedLevels = JSON.parse(localStorage.getItem('cwp_completed') || '[]');
 let currentLevelIdx = 0;
 
-let charToNum = {};      // e.g. { 'D': 4, 'A': 1 ... } - Strictly 1-to-1 unique mapping!
-let numToChar = {};      // e.g. { 4: 'D', 1: 'A' ... }
-let userGuess = {};      // e.g. { 4: 'D' }
+let charToNum = {};
+let numToChar = {};
+let userGuess = {};
 let prefilledNums = new Set();
 let selectedNum = null;
+let wrongNumFlash = null;
+
+// 3 Mistakes System
+const MAX_MISTAKES = 3;
+let mistakesCount = 0;
 
 // Wheel state
-let wheelLetters = [];   // 16 letters arranged in 3 concentric rings (8 outer, 5 mid, 3 inner)
-let wheelRotation = 0;   // in degrees
+let wheelLetters = [];
+let wheelRotation = 0;
 let isDragging = false;
 let startAngle = 0;
 let lastTickStep = 0;
@@ -809,7 +919,7 @@ function getDifficultyLabel(lvlNum) {
 function renderLevelGrid() {
   const grid = document.getElementById('level-grid');
   grid.innerHTML = '';
-  for (let i = 1; i <= 100; i++) {
+  for (let i = 1; i <= TOTAL_LEVELS; i++) {
     const card = document.createElement('div');
     const isUnlocked = i <= unlockedLevel;
     const isCompleted = completedLevels.includes(i);
@@ -831,18 +941,21 @@ function startLevel(idx) {
   const lvlNum = idx + 1;
   const data = LEVELS_DATA[idx];
 
+  mistakesCount = 0;
+  wrongNumFlash = null;
+  updateHeartsUI();
+
   document.getElementById('level-header').textContent = `LEVEL ${lvlNum} • ${getDifficultyLabel(lvlNum)}`;
 
-  // 1. Collect all unique letters in phrase + clueWord
+  // 1. Collect unique letters
   const allLettersSet = new Set();
   for (const ch of (data.phrase + data.clueWord)) {
     if (ch >= 'A' && ch <= 'Z') allLettersSet.add(ch);
   }
   const uniqueLetters = Array.from(allLettersSet);
 
-  // 2. Assign strictly UNIQUE numbers (1..26 shuffled) to each unique letter (NO REPEATS!)
+  // 2. Assign strictly UNIQUE numbers (1..26) to each unique letter (NO REPEATS)
   const pool = Array.from({ length: 26 }, (_, i) => i + 1);
-  // Deterministic seeded shuffle per level so numbers stay consistent on replay
   let seed = lvlNum * 9973;
   const seededRand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -864,7 +977,7 @@ function startLevel(idx) {
     numToChar[num] = ch;
   });
 
-  // 3. Pre-fill a few letters depending on difficulty (fewer in Very Hard)
+  // 3. Pre-fill starting letters
   const revealRatio = lvlNum <= 25 ? 0.30 : lvlNum <= 50 ? 0.22 : lvlNum <= 75 ? 0.15 : 0.10;
   const revealCount = Math.max(1, Math.floor(uniqueLetters.length * revealRatio));
   const shuffledForReveal = [...uniqueLetters].sort(() => seededRand() - 0.5);
@@ -876,7 +989,7 @@ function startLevel(idx) {
     userGuess[num] = ch;
   }
 
-  // 4. Build Wheel Letters: Include all needed unrevealed letters + distractors up to 16 unique letters
+  // 4. Wheel letters (16 unique letters)
   const wheelSet = new Set(uniqueLetters);
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   for (const ch of alphabet) {
@@ -886,7 +999,6 @@ function startLevel(idx) {
   wheelLetters = Array.from(wheelSet).sort(() => seededRand() - 0.5);
   wheelRotation = 0;
 
-  // Select first empty letter automatically
   selectedNum = null;
   for (const ch of data.phrase) {
     if (ch >= 'A' && ch <= 'Z' && !userGuess[charToNum[ch]]) {
@@ -898,6 +1010,12 @@ function startLevel(idx) {
   showScreen('game-screen');
   renderBoard();
   renderWheel();
+}
+
+function updateHeartsUI() {
+  const remaining = Math.max(0, MAX_MISTAKES - mistakesCount);
+  const hearts = '❤️'.repeat(remaining) + '🖤'.repeat(MAX_MISTAKES - remaining);
+  document.getElementById('hearts-bar').textContent = hearts;
 }
 
 /* ================= RENDER BOARD & CLUE ================= */
@@ -917,7 +1035,8 @@ function renderBoard() {
       const cell = document.createElement('div');
       cell.className = 'letter-cell';
       if (guess) cell.classList.add('filled');
-      if (num === selectedNum) cell.classList.add('selected', 'same-num');
+      if (num === selectedNum) cell.classList.add('selected');
+      if (num === wrongNumFlash) cell.classList.add('wrong');
 
       cell.innerHTML = `
         <div class="char-box">${guess}</div>
@@ -961,10 +1080,6 @@ function renderWheel() {
   const svg = document.getElementById('wheel-svg');
   const cx = 130, cy = 130;
 
-  // 3 Rings matching the screenshot style:
-  // Outer ring (r=102): 8 letters
-  // Middle ring (r=70): 5 letters
-  // Inner ring (r=38): 3 letters
   const rings = [
     { r: 122, textR: 103, fill: '#E8DEC8', letters: wheelLetters.slice(0, 8) },
     { r: 86,  textR: 69,  fill: '#EFE7D6', letters: wheelLetters.slice(8, 13) },
@@ -973,7 +1088,7 @@ function renderWheel() {
 
   let html = `<g id="wheel-rotor" transform="rotate(${wheelRotation} ${cx} ${cy})">`;
 
-  rings.forEach((ring, rIdx) => {
+  rings.forEach(ring => {
     html += `<circle cx="${cx}" cy="${cy}" r="${ring.r}" fill="${ring.fill}" stroke="#9C8B70" stroke-width="2" />`;
     const count = ring.letters.length;
     ring.letters.forEach((letter, i) => {
@@ -993,14 +1108,12 @@ function renderWheel() {
     });
   });
 
-  // Center dot
   html += `<circle cx="${cx}" cy="${cy}" r="9" fill="#12312B" />`;
   html += `</g>`;
   svg.innerHTML = html;
 
-  // Bind click on each letter in the wheel
   svg.querySelectorAll('.wheel-letter-btn').forEach(el => {
-    el.addEventListener('pointerup', (e) => {
+    el.addEventListener('pointerup', () => {
       if (Math.abs(dragDistance) < 6) {
         const letter = el.getAttribute('data-letter');
         assignLetter(letter);
@@ -1045,7 +1158,7 @@ window.addEventListener('pointerup', () => {
   isDragging = false;
 });
 
-/* ================= INPUT & WIN LOGIC ================= */
+/* ================= INPUT, 3-STRIKE AD CHECK & WIN LOGIC ================= */
 function assignLetter(letter) {
   if (selectedNum === null) return;
   if (prefilledNums.has(selectedNum)) {
@@ -1053,15 +1166,37 @@ function assignLetter(letter) {
     return;
   }
 
-  sfx.place();
-  // Remove if this letter was already assigned to another number (enforces 1-to-1 unique letters)
-  for (const [numKey, val] of Object.entries(userGuess)) {
-    if (val === letter && !prefilledNums.has(Number(numKey))) {
-      delete userGuess[numKey];
-    }
+  const correctLetter = numToChar[selectedNum];
+
+  // Check if the player picked the WRONG letter
+  if (letter !== correctLetter) {
+    sfx.wrong();
+    mistakesCount++;
+    updateHeartsUI();
+
+    wrongNumFlash = selectedNum;
+    userGuess[selectedNum] = letter;
+    renderBoard();
+
+    setTimeout(() => {
+      if (userGuess[wrongNumFlash] === letter) {
+        delete userGuess[wrongNumFlash];
+      }
+      wrongNumFlash = null;
+      renderBoard();
+
+      // Trigger Ad Modal after 3 wrong moves
+      if (mistakesCount >= MAX_MISTAKES) {
+        document.getElementById('gameover-modal').classList.add('active');
+      }
+    }, 450);
+    return;
   }
 
+  // Correct letter placed!
+  sfx.place();
   userGuess[selectedNum] = letter;
+  prefilledNums.add(selectedNum); // Lock correct letter
   renderBoard();
 
   if (checkWin()) {
@@ -1069,6 +1204,48 @@ function assignLetter(letter) {
   } else {
     moveToNextEmpty();
   }
+}
+
+/* ================= REWARDED AD HANDLER ================= */
+function triggerRewardedAd() {
+  closeModal('gameover-modal');
+  const adModal = document.getElementById('ad-player-modal');
+  const countdownEl = document.getElementById('ad-countdown');
+  adModal.classList.add('active');
+
+  /* ----------------------------------------------------------------
+     NOTE: Yahan aap apna real Rewarded Ad SDK call laga sakte hain:
+     Example (AdMob / Poki / CrazyGames / AdSense):
+     adBreak({
+       type: 'reward',
+       adBreakDone: () => { grantAdReward(); }
+     });
+     ---------------------------------------------------------------- */
+
+  let timeLeft = 5;
+  countdownEl.textContent = timeLeft;
+
+  const timer = setInterval(() => {
+    timeLeft--;
+    countdownEl.textContent = timeLeft;
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      adModal.classList.remove('active');
+      grantAdReward();
+    }
+  }, 1000);
+}
+
+function grantAdReward() {
+  // Restore 3 hearts and continue from the same spot
+  mistakesCount = 0;
+  updateHeartsUI();
+  sfx.win();
+}
+
+function restartCurrentLevel() {
+  closeModal('gameover-modal');
+  startLevel(currentLevelIdx);
 }
 
 function clearSelected() {
@@ -1082,11 +1259,6 @@ function useHint() {
   if (selectedNum === null) return;
   const correctChar = numToChar[selectedNum];
   if (!correctChar) return;
-
-  // Clear any wrong placement of correctChar elsewhere
-  for (const [numKey, val] of Object.entries(userGuess)) {
-    if (val === correctChar) delete userGuess[numKey];
-  }
 
   userGuess[selectedNum] = correctChar;
   prefilledNums.add(selectedNum);
@@ -1125,11 +1297,11 @@ function handleWin() {
   const lvlNum = currentLevelIdx + 1;
   if (!completedLevels.includes(lvlNum)) {
     completedLevels.push(lvlNum);
-    localStorage.setItem('crypto_completed', JSON.stringify(completedLevels));
+    localStorage.setItem('cwp_completed', JSON.stringify(completedLevels));
   }
-  if (lvlNum >= unlockedLevel && lvlNum < 100) {
+  if (lvlNum >= unlockedLevel && lvlNum < TOTAL_LEVELS) {
     unlockedLevel = lvlNum + 1;
-    localStorage.setItem('crypto_unlocked', String(unlockedLevel));
+    localStorage.setItem('cwp_unlocked', String(unlockedLevel));
   }
 
   document.getElementById('solved-quote-text').textContent = `"${LEVELS_DATA[currentLevelIdx].phrase}"`;
@@ -1140,7 +1312,7 @@ function handleWin() {
 
 function nextLevel() {
   closeModal('win-modal');
-  if (currentLevelIdx + 1 < 100) {
+  if (currentLevelIdx + 1 < TOTAL_LEVELS) {
     startLevel(currentLevelIdx + 1);
   } else {
     showScreen('level-screen');
@@ -1148,5 +1320,4 @@ function nextLevel() {
 }
 </script>
 </body>
-  </html>
-  
+</html>
