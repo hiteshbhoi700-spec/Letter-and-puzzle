@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Cryptogram: Number & Word Game</title>
+<style>
+  :root {
+    --bg-cream: #F6F0DF;
+    --card-green: #12312B;
+    --tile-empty: #D9CBB3;
+    --tile-filled: #EAB338;
+    --tile-clue: #FFF9E6;
+    --tile-border: #8C7B60;
+    --text-dark: #1E1B16;
+    --accent-gold: #E5A922;
+    --ring-outer: #E8DEC8;
+    --ring-mid: #EFE7D6;
+    --ring-inner: #F7F2E7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    color: var(--text-dark);
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 460px;
+    height: 100%;
+    background: var(--bg-cream);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 25px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  /* SCREENS */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 16px;
+    transition: opacity 0.25s ease;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* TOP BAR */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 48px;
+    z-index: 10;
+  }
+
+  .icon-btn {
+    background: #EAE0CA;
+    border: 2px solid #C6B79B;
+    color: var(--text-dark);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #B5A588;
+  }
+
+  .icon-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #B5A588;
+  }
+
+  /* HOME SCREEN */
+  #home-screen {
+    justify-content: space-between;
+    background: radial-gradient(circle at top, #FFFDF7 0%, var(--bg-cream) 75%);
+  }
+
+  .home-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  .logo-badge {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .logo-tile {
+    width: 54px;
+    height: 62px;
+    background: var(--tile-filled);
+    border: 2px solid #9E7316;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 26px;
+    box-shadow: 0 4px 0 #9E7316;
+  }
+
+  .logo-tile span {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .game-title {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--card-green);
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  .game-subtitle {
+    font-size: 15px;
+    color: #5C5242;
+    margin-bottom: 36px;
+  }
+
+  .start-btn {
+    background: var(--card-green);
+    color: #FFF9E6;
+    border: none;
+    padding: 18px 64px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #091A16;
+    transition: transform 0.1s;
+  }
+
+  .start-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #091A16;
+  }
+
+  /* LEVEL SELECT SCREEN */
+  .screen-title {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--card-green);
+  }
+
+  .level-grid {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 16px 4px 24px;
+    margin-top: 8px;
+  }
+
+  .lvl-card {
+    aspect-ratio: 1;
+    background: #EAE0CA;
+    border: 2px solid #B5A588;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #B5A588;
+    position: relative;
+  }
+
+  .lvl-card.unlocked {
+    background: #FFF9E6;
+    border-color: var(--accent-gold);
+  }
+
+  .lvl-card.completed {
+    background: var(--tile-filled);
+    border-color: #9E7316;
+  }
+
+  .lvl-card.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .lvl-num {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .lvl-diff {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-top: 3px;
+    color: #5C5242;
+  }
+
+  /* GAMEPLAY SCREEN */
+  #game-screen {
+    justify-content: space-between;
+    padding: 12px 14px 14px;
+  }
+
+  .level-pill {
+    background: var(--card-green);
+    color: #FFF9E6;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  /* PHRASE BOARD */
+  .phrase-board {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 14px 16px;
+    padding: 8px 4px;
+    overflow-y: auto;
+  }
+
+  .word-group {
+    display: flex;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .letter-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .char-box {
+    width: 30px;
+    height: 36px;
+    background: var(--tile-empty);
+    border: 1.8px solid var(--tile-border);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text-dark);
+    transition: all 0.15s;
+  }
+
+  .letter-cell.filled .char-box {
+    background: var(--tile-filled);
+    border-color: #9E7316;
+  }
+
+  .letter-cell.selected .char-box {
+    border: 2.5px solid #1E56A0;
+    box-shadow: 0 0 0 2px rgba(30, 86, 160, 0.25);
+    transform: translateY(-2px);
+  }
+
+  .letter-cell.same-num .char-box {
+    background: #F4D58D;
+  }
+
+  .letter-cell.filled.same-num .char-box {
+    background: var(--tile-filled);
+  }
+
+  .num-label {
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 3px;
+    color: #3E3629;
+  }
+
+  /* CLUE CARD */
+  .clue-banner {
+    background: var(--card-green);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 6px 0;
+    box-shadow: 0 4px 12px rgba(18, 49, 43, 0.2);
+  }
+
+  .clue-text {
+    font-family: Georgia, serif;
+    color: #FFFDF7;
+    font-size: 19px;
+    font-weight: 700;
+    flex: 1;
+    line-height: 1.25;
+  }
+
+  .clue-boxes {
+    display: flex;
+    gap: 5px;
+  }
+
+  .clue-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .clue-box {
+    width: 34px;
+    height: 38px;
+    background: var(--tile-clue);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-dark);
+    border: 2px solid transparent;
+  }
+
+  .clue-cell.selected .clue-box {
+    border-color: var(--tile-filled);
+    background: #FFE8A3;
+  }
+
+  .clue-num {
+    color: #D8E2DC;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+
+  /* WHEEL SELECTOR */
+  .wheel-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 4px;
+    position: relative;
+  }
+
+  .wheel-pointer {
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid var(--card-green);
+    margin-bottom: 4px;
+  }
+
+  .wheel-wrapper {
+    width: 246px;
+    height: 246px;
+    position: relative;
+    border-radius: 50%;
+    touch-action: none;
+  }
+
+  .wheel-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .wheel-controls {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: absolute;
+    bottom: 4px;
+    padding: 0 8px;
+    pointer-events: none;
+  }
+
+  .action-pill {
+    pointer-events: auto;
+    background: #EAE0CA;
+    border: 2px solid #B5A588;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-dark);
+    cursor: pointer;
+    box-shadow: 0 3px 0 #B5A588;
+  }
+
+  .action-pill:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #B5A588;
+  }
+
+  /* MODALS */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 49, 43, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-cream);
+    border: 3px solid var(--card-green);
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+
+  .modal-title {
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--card-green);
+    margin-bottom: 16px;
+  }
+
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #EAE0CA;
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .toggle-btn {
+    background: var(--card-green);
+    color: #FFF;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .toggle-btn.off {
+    background: #8C7B60;
+  }
+
+  .modal-primary-btn {
+    width: 100%;
+    background: var(--tile-filled);
+    border: 2px solid #9E7316;
+    color: var(--text-dark);
+    padding: 14px;
+    font-size: 18px;
+    font-weight: 800;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #9E7316;
+  }
+
+  .solved-quote {
+    background: #FFF9E6;
+    border: 1.5px solid #C6B79B;
+    border-radius: 12px;
+    padding: 12px;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--card-green);
+    margin-bottom: 18px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- 1. HOME SCREEN -->
+  <div id="home-screen" class="screen active">
+    <div class="top-bar">
+      <div></div>
+      <button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙️</button>
+    </div>
+
+    <div class="home-center">
+      <div class="logo-badge">
+        <div class="logo-tile">F<span>7</span></div>
+        <div class="logo-tile" style="background:#FFF9E6;">?<span>1</span></div>
+        <div class="logo-tile">N<span>12</span></div>
+        <div class="logo-tile">D<span>5</span></div>
+      </div>
+      <h1 class="game-title">Cryptogram:<br>Number & Word</h1>
+      <p class="game-subtitle">Crack the secret code across 100 levels</p>
+      <button class="start-btn" onclick="showScreen('level-screen')">START</button>
+    </div>
+
+    <div style="text-align:center; font-size:12px; color:#7A6E5B; padding-bottom:8px;">
+      Easy • Medium • Hard • Very Hard
+    </div>
+  </div>
+
+  <!-- 2. LEVEL SELECT SCREEN -->
+  <div id="level-screen" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('home-screen')">←</button>
+      <div class="screen-title">Select Level</div>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+    <div class="level-grid" id="level-grid"></div>
+  </div>
+
+  <!-- 3. GAMEPLAY SCREEN -->
+  <div id="game-screen" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('level-screen')">←</button>
+      <div class="level-pill" id="level-header">LEVEL 1 • EASY</div>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+
+    <!-- Top Phrase Boxes -->
+    <div class="phrase-board" id="phrase-board"></div>
+
+    <!-- Middle Clue Box -->
+    <div class="clue-banner">
+      <div class="clue-text" id="clue-text">After night</div>
+      <div class="clue-boxes" id="clue-boxes"></div>
+    </div>
+
+    <!-- Bottom Rotating Wheel -->
+    <div class="wheel-section">
+      <div class="wheel-pointer"></div>
+      <div class="wheel-wrapper" id="wheel-wrapper">
+        <svg class="wheel-svg" id="wheel-svg" viewBox="0 0 260 260"></svg>
+      </div>
+      <div class="wheel-controls">
+        <button class="action-pill" onclick="clearSelected()">⌫ Clear</button>
+        <button class="action-pill" onclick="useHint()">💡 Hint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-title">Settings</div>
+      <div class="setting-row">
+        <span>🔊 Sound Effects</span>
+        <button class="toggle-btn" id="sound-toggle-btn" onclick="toggleSound()">ON</button>
+      </div>
+      <button class="modal-primary-btn" onclick="closeModal('settings-modal')">Done</button>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE MODAL -->
+  <div class="modal-overlay" id="win-modal">
+    <div class="modal-card">
+      <div class="modal-title">🎉 Code Cracked!</div>
+      <div class="solved-quote" id="solved-quote-text"></div>
+      <button class="modal-primary-btn" onclick="nextLevel()">Next Level →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================= SOUND ENGINE (Web Audio API) ================= */
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, type = 'sine', duration = 0.08, vol = 0.12) {
+  if (!soundEnabled) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+const sfx = {
+  click: () => playTone(520, 'triangle', 0.06, 0.1),
+  tick: () => playTone(340, 'sine', 0.03, 0.05),
+  place: () => playTone(680, 'sine', 0.09, 0.12),
+  win: () => {
+    playTone(523.25, 'triangle', 0.12, 0.15);
+    setTimeout(() => playTone(659.25, 'triangle', 0.12, 0.15), 110);
+    setTimeout(() => playTone(783.99, 'triangle', 0.25, 0.15), 220);
+  }
+};
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('sound-toggle-btn');
+  btn.textContent = soundEnabled ? 'ON' : 'OFF';
+  btn.classList.toggle('off', !soundEnabled);
+  if (soundEnabled) sfx.click();
+}
+
+/* ================= 100 LEVELS DATABASE (EASY -> VERY HARD) ================= */
+const LEVELS_DATA = [
+  // 1 - 25: EASY (Short phrases + clear clue)
+  { phrase: "DARE GREATLY AND SEE WHAT UNFOLDS", clueText: "After night", clueWord: "DAY" },
+  { phrase: "GOOD DOGS LOVE LONG WALKS", clueText: "Not a cat", clueWord: "DOG" },
+  { phrase: "BRIGHT SUN SHINES ALL DAY", clueText: "Star in sky", clueWord: "SUN" },
+  { phrase: "STAY CALM AND WORK HARD", clueText: "Peaceful mind", clueWord: "CALM" },
+  { phrase: "SMALL STEPS LEAD TO BIG WINS", clueText: "Large size", clueWord: "BIG" },
+  { phrase: "KIND WORDS COST NOTHING AT ALL", clueText: "Nice and caring", clueWord: "KIND" },
+  { phrase: "BLUE SKY AFTER SUMMER RAIN", clueText: "Water from clouds", clueWord: "RAIN" },
+  { phrase: "READ MORE BOOKS EVERY WEEK", clueText: "Seven days", clueWord: "WEEK" },
+  { phrase: "TRUE FRIENDS HELP IN NEED", clueText: "Not false", clueWord: "TRUE" },
+  { phrase: "FRESH AIR CLEARS THE MIND", clueText: "We breathe it", clueWord: "AIR" },
+  { phrase: "DREAM BIG AND START TODAY", clueText: "Present day", clueWord: "TODAY" },
+  { phrase: "TIME FLIES WHEN HAVING FUN", clueText: "Clock measures", clueWord: "TIME" },
+  { phrase: "HOPE LIGHTS THE DARKEST PATH", clueText: "Opposite of dark", clueWord: "LIGHT" },
+  { phrase: "SMILE OFTEN AND STAY HAPPY", clueText: "Joyful feeling", clueWord: "HAPPY" },
+  { phrase: "HARD WORK ALWAYS PAYS OFF", clueText: "Opposite of soft", clueWord: "HARD" },
+  { phrase: "CLEAN WATER SAVES MANY LIVES", clueText: "We drink it", clueWord: "WATER" },
+  { phrase: "LEARN SOMETHING NEW EACH DAY", clueText: "Not old", clueWord: "NEW" },
+  { phrase: "BRAVE HEARTS NEVER GIVE UP", clueText: "Courageous", clueWord: "BRAVE" },
+  { phrase: "GREEN TREES GIVE COOL SHADE", clueText: "Forest plants", clueWord: "TREES" },
+  { phrase: "SWEET HONEY FROM BUSY BEES", clueText: "Yellow insects", clueWord: "BEES" },
+  { phrase: "QUIET NIGHTS BRING DEEP SLEEP", clueText: "Opposite of loud", clueWord: "QUIET" },
+  { phrase: "SHARP MINDS SOLVE HARD PUZZLES", clueText: "Brain games", clueWord: "PUZZLES" },
+  { phrase: "WARM TEA ON A COLD MORNING", clueText: "Hot drink", clueWord: "TEA" },
+  { phrase: "FAST TRAINS CROSS HIGH BRIDGES", clueText: "Very quick", clueWord: "FAST" },
+  { phrase: "STARS GLOW IN THE DARK SKY", clueText: "Night lights", clueWord: "STARS" },
+
+  // 26 - 50: MEDIUM (Inspiring sayings)
+  { phrase: "ACTION IS THE KEY TO ALL SUCCESS", clueText: "Opens a lock", clueWord: "KEY" },
+  { phrase: "EVERY CLOUD HAS A SILVER LINING", clueText: "Precious metal", clueWord: "SILVER" },
+  { phrase: "PATIENCE AND TIME DO MORE THAN FORCE", clueText: "Clock ticks", clueWord: "TIME" },
+  { phrase: "KNOWLEDGE IS POWER IN EVERY FIELD", clueText: "Strength", clueWord: "POWER" },
+  { phrase: "GREAT OAKS FROM LITTLE ACORNS GROW", clueText: "Large trees", clueWord: "OAKS" },
+  { phrase: "FORTUNE FAVORS THE BOLD AND BRAVE", clueText: "Good luck", clueWord: "FORTUNE" },
+  { phrase: "HONESTY IS ALWAYS THE BEST POLICY", clueText: "Speaking truth", clueWord: "HONESTY" },
+  { phrase: "PRACTICE MAKES EVERY SKILL PERFECT", clueText: "Without flaws", clueWord: "PERFECT" },
+  { phrase: "SILENCE IS GOLDEN WHEN ANGER RISES", clueText: "Color of gold", clueWord: "GOLDEN" },
+  { phrase: "WISDOM BEGINS IN WONDER AND CURIOUS MINDS", clueText: "Deep insight", clueWord: "WISDOM" },
+  { phrase: "BETTER LATE THAN NEVER TO START", clueText: "Not early", clueWord: "LATE" },
+  { phrase: "LIGHT A CANDLE INSTEAD OF CURSING DARK", clueText: "Wax light", clueWord: "CANDLE" },
+  { phrase: "ENERGY FLOWS WHERE ATTENTION GOES DAILY", clueText: "Power to work", clueWord: "ENERGY" },
+  { phrase: "PEACE BEGINS WITH A WARM SMILE", clueText: "No war", clueWord: "PEACE" },
+  { phrase: "FOCUS ON PROGRESS NOT JUST PERFECTION", clueText: "Moving forward", clueWord: "PROGRESS" },
+  { phrase: "COURAGE IS GRACE UNDER HEAVY PRESSURE", clueText: "Bravery", clueWord: "COURAGE" },
+  { phrase: "SIMPLICITY IS THE ULTIMATE SOPHISTICATION", clueText: "Being simple", clueWord: "SIMPLICITY" },
+  { phrase: "CREATIVITY IS INTELLIGENCE HAVING FUN", clueText: "Enjoyment", clueWord: "FUN" },
+  { phrase: "HAPPINESS DEPENDS UPON OURSELVES ALONE", clueText: "Joy", clueWord: "HAPPINESS" },
+  { phrase: "TURN YOUR WOUNDS INTO DEEP WISDOM", clueText: "Injuries", clueWord: "WOUNDS" },
+  { phrase: "STILL WATERS RUN VERY DEEP INDEED", clueText: "Not shallow", clueWord: "DEEP" },
+  { phrase: "NOTHING VENTURED NOTHING EVER GAINED", clueText: "Zero amount", clueWord: "NOTHING" },
+  { phrase: "QUALITY IS NEVER AN ACCIDENT", clueText: "Excellence", clueWord: "QUALITY" },
+  { phrase: "BELIEVE YOU CAN AND YOU ARE HALFWAY", clueText: "Fifty percent", clueWord: "HALFWAY" },
+  { phrase: "MISTAKES ARE PROOF THAT YOU ARE TRYING", clueText: "Errors", clueWord: "MISTAKES" },
+
+  // 51 - 75: HARD (Longer quotes & fewer pre-filled letters)
+  { phrase: "THE JOURNEY OF A THOUSAND MILES BEGINS WITH ONE STEP", clueText: "Long trip", clueWord: "JOURNEY" },
+  { phrase: "SUCCESS IS WALKING FROM FAILURE TO FAILURE WITH ENTHUSIASM", clueText: "Opposite of win", clueWord: "FAILURE" },
+  { phrase: "IN THE MIDDLE OF DIFFICULTY LIES GREAT OPPORTUNITY", clueText: "Center point", clueWord: "MIDDLE" },
+  { phrase: "DO NOT WAIT FOR THE STORM TO PASS LEARN TO DANCE IN RAIN", clueText: "Heavy weather", clueWord: "STORM" },
+  { phrase: "YOUR TIME IS LIMITED SO DO NOT WASTE IT LIVING ANOTHER LIFE", clueText: "Restricted", clueWord: "LIMITED" },
+  { phrase: "IT DOES NOT MATTER HOW SLOWLY YOU GO AS LONG AS YOU DO NOT STOP", clueText: "Not fast", clueWord: "SLOWLY" },
+  { phrase: "THE ONLY WAY TO DO GREAT WORK IS TO LOVE WHAT YOU DO", clueText: "Deep affection", clueWord: "LOVE" },
+  { phrase: "WHAT WE THINK WE BECOME SO GUARD YOUR THOUGHTS CAREFULLY", clueText: "Ideas in mind", clueWord: "THOUGHTS" },
+  { phrase: "STRIVE NOT TO BE A SUCCESS BUT RATHER TO BE OF VALUE", clueText: "Worth", clueWord: "VALUE" },
+  { phrase: "LIFE IS TEN PERCENT WHAT HAPPENS AND NINETY HOW WE REACT", clueText: "Out of hundred", clueWord: "PERCENT" },
+  { phrase: "THE BEST TIME TO PLANT A TREE WAS TWENTY YEARS AGO", clueText: "Number twenty", clueWord: "TWENTY" },
+  { phrase: "AN UNEXAMINED LIFE IS NOT WORTH LIVING AT ALL", clueText: "Deserving", clueWord: "WORTH" },
+  { phrase: "FALL SEVEN TIMES AND STAND UP EIGHT TIMES STRONGER", clueText: "Number after seven", clueWord: "EIGHT" },
+  { phrase: "HAPPINESS IS NOT SOMETHING READY MADE IT COMES FROM ACTIONS", clueText: "Deeds done", clueWord: "ACTIONS" },
+  { phrase: "LOGIC WILL GET YOU FROM A TO B IMAGINATION EVERYWHERE", clueText: "All places", clueWord: "EVERYWHERE" },
+  { phrase: "WE ARE WHAT WE REPEATEDLY DO EXCELLENCE IS A HABIT", clueText: "Routine behavior", clueWord: "HABIT" },
+  { phrase: "THE MIND IS EVERYTHING WHAT YOU THINK YOU BECOME", clueText: "All things", clueWord: "EVERYTHING" },
+  { phrase: "NEVER INTERRUPT YOUR ENEMY WHEN HE IS MAKING A MISTAKE", clueText: "Opponent", clueWord: "ENEMY" },
+  { phrase: "IF YOU WANT TO LIFT YOURSELF UP LIFT UP SOMEONE ELSE", clueText: "Raise higher", clueWord: "LIFT" },
+  { phrase: "CHARACTER IS HOW YOU TREAT THOSE WHO CAN DO NOTHING FOR YOU", clueText: "Moral nature", clueWord: "CHARACTER" },
+  { phrase: "A SMOOTH SEA NEVER MADE A SKILLED SAILOR ON THE OCEAN", clueText: "Ship crew", clueWord: "SAILOR" },
+  { phrase: "THE SECRET OF GETTING AHEAD IS SIMPLY GETTING STARTED", clueText: "Hidden truth", clueWord: "SECRET" },
+  { phrase: "DO WHAT YOU CAN WITH WHAT YOU HAVE WHERE YOU ARE", clueText: "In what place", clueWord: "WHERE" },
+  { phrase: "WHATEVER YOU ARE BE A GOOD ONE AND STAY HUMBLE", clueText: "Modest", clueWord: "HUMBLE" },
+  { phrase: "OPPORTUNITIES DO NOT HAPPEN YOU CREATE THEM YOURSELF", clueText: "Make something", clueWord: "CREATE" },
+
+  // 76 - 100: VERY HARD (Complex vocabulary + minimal hints)
+  { phrase: "PERSEVERANCE IS NOT A LONG RACE IT IS MANY SHORT RACES ONE AFTER ANOTHER", clueText: "Not tall or long", clueWord: "SHORT" },
+  { phrase: "THE GREATEST GLORY IN LIVING LIES NOT IN NEVER FALLING BUT IN RISING", clueText: "High honor", clueWord: "GLORY" },
+  { phrase: "TELL ME AND I FORGET TEACH ME AND I REMEMBER INVOLVE ME AND I LEARN", clueText: "Keep in memory", clueWord: "REMEMBER" },
+  { phrase: "IT IS ALWAYS IMPOSSIBLE UNTIL SOMEONE BRAVE ACTUALLY GETS IT DONE", clueText: "Cannot be done", clueWord: "IMPOSSIBLE" },
+  { phrase: "THE FUTURE BELONGS TO THOSE WHO BELIEVE IN THE BEAUTY OF THEIR DREAMS", clueText: "Time ahead", clueWord: "FUTURE" },
+  { phrase: "SUCCESS USUALLY COMES TO THOSE WHO ARE TOO BUSY TO BE LOOKING FOR IT", clueText: "Occupied", clueWord: "BUSY" },
+  { phrase: "DONOT LET YESTERDAY TAKE UP TOO MUCH OF TODAY AND TOMORROW", clueText: "Day before today", clueWord: "YESTERDAY" },
+  { phrase: "YOU MISS ONE HUNDRED PERCENT OF THE SHOTS YOU NEVER TAKE", clueText: "Ten times ten", clueWord: "HUNDRED" },
+  { phrase: "WHETHER YOU THINK YOU CAN OR THINK YOU CANNOT YOU ARE RIGHT", clueText: "Correct", clueWord: "RIGHT" },
+  { phrase: "I HAVE NOT FAILED I HAVE JUST FOUND TEN THOUSAND WAYS THAT DO NOT WORK", clueText: "Discovered", clueWord: "FOUND" },
+  { phrase: "A PERSON WHO NEVER MADE A MISTAKE NEVER TRIED ANYTHING NEW", clueText: "Human being", clueWord: "PERSON" },
+  { phrase: "THE ONLY LIMIT TO OUR REALIZATION OF TOMORROW WILL BE OUR DOUBTS", clueText: "Uncertainties", clueWord: "DOUBTS" },
+  { phrase: "IT IS NEVER TOO LATE TO BE WHAT YOU MIGHT HAVE BEEN", clueText: "Possible past", clueWord: "MIGHT" },
+  { phrase: "EVERYTHING YOU HAVE EVER WANTED IS ON THE OTHER SIDE OF FEAR", clueText: "Being scared", clueWord: "FEAR" },
+  { phrase: "THE MAN WHO MOVES A MOUNTAIN BEGINS BY CARRYING AWAY SMALL STONES", clueText: "Huge peak", clueWord: "MOUNTAIN" },
+  { phrase: "GENIUS IS ONE PERCENT INSPIRATION AND NINETY NINE PERSPIRATION", clueText: "Brilliance", clueWord: "GENIUS" },
+  { phrase: "WE CANNOT SOLVE PROBLEMS WITH THE SAME THINKING WE USED TO CREATE THEM", clueText: "Find answers", clueWord: "SOLVE" },
+  { phrase: "ADVERSITY CAUSES SOME MEN TO BREAK AND OTHERS TO BREAK RECORDS", clueText: "Hardship", clueWord: "ADVERSITY" },
+  { phrase: "DISCIPLINE IS THE BRIDGE BETWEEN GOALS AND ACCOMPLISHMENT", clueText: "Connects two sides", clueWord: "BRIDGE" },
+  { phrase: "CURIOSITY ABOUT LIFE IN ALL OF ITS ASPECTS IS THE SECRET OF CREATORS", clueText: "Desire to know", clueWord: "CURIOSITY" },
+  { phrase: "THE DIFFERENCE BETWEEN ORDINARY AND EXTRAORDINARY IS THAT LITTLE EXTRA", clueText: "Beyond normal", clueWord: "EXTRAORDINARY" },
+  { phrase: "START WHERE YOU ARE USE WHAT YOU HAVE DO WHAT YOU CAN TODAY", clueText: "Begin", clueWord: "START" },
+  { phrase: "WISDOM IS KNOWING WHAT TO DO NEXT VIRTUE IS DOING IT", clueText: "Moral goodness", clueWord: "VIRTUE" },
+  { phrase: "CRAFTSMANSHIP NAMES AN ENDURING BASIC HUMAN IMPULSE TO DO WORK WELL", clueText: "Lasting long", clueWord: "ENDURING" },
+  { phrase: "MASTERING OTHERS IS STRENGTH MASTERING YOURSELF IS TRUE POWER", clueText: "Physical might", clueWord: "STRENGTH" }
+];
+
+/* ================= GAME STATE ================= */
+let unlockedLevel = parseInt(localStorage.getItem('crypto_unlocked') || '1', 10);
+let completedLevels = JSON.parse(localStorage.getItem('crypto_completed') || '[]');
+let currentLevelIdx = 0;
+
+let charToNum = {};      // e.g. { 'D': 4, 'A': 1 ... } - Strictly 1-to-1 unique mapping!
+let numToChar = {};      // e.g. { 4: 'D', 1: 'A' ... }
+let userGuess = {};      // e.g. { 4: 'D' }
+let prefilledNums = new Set();
+let selectedNum = null;
+
+// Wheel state
+let wheelLetters = [];   // 16 letters arranged in 3 concentric rings (8 outer, 5 mid, 3 inner)
+let wheelRotation = 0;   // in degrees
+let isDragging = false;
+let startAngle = 0;
+let lastTickStep = 0;
+
+/* ================= NAVIGATION & SCREENS ================= */
+function showScreen(id) {
+  sfx.click();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'level-screen') renderLevelGrid();
+}
+
+function openSettings() {
+  sfx.click();
+  document.getElementById('settings-modal').classList.add('active');
+}
+
+function closeModal(id) {
+  sfx.click();
+  document.getElementById(id).classList.remove('active');
+}
+
+function getDifficultyLabel(lvlNum) {
+  if (lvlNum <= 25) return 'EASY';
+  if (lvlNum <= 50) return 'MEDIUM';
+  if (lvlNum <= 75) return 'HARD';
+  return 'VERY HARD';
+}
+
+function renderLevelGrid() {
+  const grid = document.getElementById('level-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 100; i++) {
+    const card = document.createElement('div');
+    const isUnlocked = i <= unlockedLevel;
+    const isCompleted = completedLevels.includes(i);
+    card.className = `lvl-card ${isCompleted ? 'completed' : isUnlocked ? 'unlocked' : 'locked'}`;
+    card.innerHTML = `
+      <div class="lvl-num">${isUnlocked ? i : '🔒'}</div>
+      <div class="lvl-diff">${getDifficultyLabel(i)}</div>
+    `;
+    if (isUnlocked) {
+      card.onclick = () => startLevel(i - 1);
+    }
+    grid.appendChild(card);
+  }
+}
+
+/* ================= CIPHER & LEVEL GENERATOR ================= */
+function startLevel(idx) {
+  currentLevelIdx = idx;
+  const lvlNum = idx + 1;
+  const data = LEVELS_DATA[idx];
+
+  document.getElementById('level-header').textContent = `LEVEL ${lvlNum} • ${getDifficultyLabel(lvlNum)}`;
+
+  // 1. Collect all unique letters in phrase + clueWord
+  const allLettersSet = new Set();
+  for (const ch of (data.phrase + data.clueWord)) {
+    if (ch >= 'A' && ch <= 'Z') allLettersSet.add(ch);
+  }
+  const uniqueLetters = Array.from(allLettersSet);
+
+  // 2. Assign strictly UNIQUE numbers (1..26 shuffled) to each unique letter (NO REPEATS!)
+  const pool = Array.from({ length: 26 }, (_, i) => i + 1);
+  // Deterministic seeded shuffle per level so numbers stay consistent on replay
+  let seed = lvlNum * 9973;
+  const seededRand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(seededRand() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  charToNum = {};
+  numToChar = {};
+  userGuess = {};
+  prefilledNums = new Set();
+
+  uniqueLetters.forEach((ch, index) => {
+    const num = pool[index];
+    charToNum[ch] = num;
+    numToChar[num] = ch;
+  });
+
+  // 3. Pre-fill a few letters depending on difficulty (fewer in Very Hard)
+  const revealRatio = lvlNum <= 25 ? 0.30 : lvlNum <= 50 ? 0.22 : lvlNum <= 75 ? 0.15 : 0.10;
+  const revealCount = Math.max(1, Math.floor(uniqueLetters.length * revealRatio));
+  const shuffledForReveal = [...uniqueLetters].sort(() => seededRand() - 0.5);
+
+  for (let i = 0; i < revealCount; i++) {
+    const ch = shuffledForReveal[i];
+    const num = charToNum[ch];
+    prefilledNums.add(num);
+    userGuess[num] = ch;
+  }
+
+  // 4. Build Wheel Letters: Include all needed unrevealed letters + distractors up to 16 unique letters
+  const wheelSet = new Set(uniqueLetters);
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (const ch of alphabet) {
+    if (wheelSet.size >= 16) break;
+    wheelSet.add(ch);
+  }
+  wheelLetters = Array.from(wheelSet).sort(() => seededRand() - 0.5);
+  wheelRotation = 0;
+
+  // Select first empty letter automatically
+  selectedNum = null;
+  for (const ch of data.phrase) {
+    if (ch >= 'A' && ch <= 'Z' && !userGuess[charToNum[ch]]) {
+      selectedNum = charToNum[ch];
+      break;
+    }
+  }
+
+  showScreen('game-screen');
+  renderBoard();
+  renderWheel();
+}
+
+/* ================= RENDER BOARD & CLUE ================= */
+function renderBoard() {
+  const data = LEVELS_DATA[currentLevelIdx];
+  const board = document.getElementById('phrase-board');
+  board.innerHTML = '';
+
+  const words = data.phrase.split(' ');
+  words.forEach(word => {
+    const wordDiv = document.createElement('div');
+    wordDiv.className = 'word-group';
+
+    for (const ch of word) {
+      const num = charToNum[ch];
+      const guess = userGuess[num] || '';
+      const cell = document.createElement('div');
+      cell.className = 'letter-cell';
+      if (guess) cell.classList.add('filled');
+      if (num === selectedNum) cell.classList.add('selected', 'same-num');
+
+      cell.innerHTML = `
+        <div class="char-box">${guess}</div>
+        <div class="num-label">${num}</div>
+      `;
+      cell.onclick = () => selectNumber(num);
+      wordDiv.appendChild(cell);
+    }
+    board.appendChild(wordDiv);
+  });
+
+  // Render Clue Section
+  document.getElementById('clue-text').textContent = data.clueText;
+  const clueContainer = document.getElementById('clue-boxes');
+  clueContainer.innerHTML = '';
+
+  for (const ch of data.clueWord) {
+    const num = charToNum[ch];
+    const guess = userGuess[num] || '';
+    const cCell = document.createElement('div');
+    cCell.className = 'clue-cell';
+    if (num === selectedNum) cCell.classList.add('selected');
+
+    cCell.innerHTML = `
+      <div class="clue-box">${guess}</div>
+      <div class="clue-num">${num}</div>
+    `;
+    cCell.onclick = () => selectNumber(num);
+    clueContainer.appendChild(cCell);
+  }
+}
+
+function selectNumber(num) {
+  sfx.click();
+  selectedNum = num;
+  renderBoard();
+}
+
+/* ================= INTERACTIVE CONCENTRIC WHEEL ================= */
+function renderWheel() {
+  const svg = document.getElementById('wheel-svg');
+  const cx = 130, cy = 130;
+
+  // 3 Rings matching the screenshot style:
+  // Outer ring (r=102): 8 letters
+  // Middle ring (r=70): 5 letters
+  // Inner ring (r=38): 3 letters
+  const rings = [
+    { r: 122, textR: 103, fill: '#E8DEC8', letters: wheelLetters.slice(0, 8) },
+    { r: 86,  textR: 69,  fill: '#EFE7D6', letters: wheelLetters.slice(8, 13) },
+    { r: 52,  textR: 37,  fill: '#F7F2E7', letters: wheelLetters.slice(13, 16) }
+  ];
+
+  let html = `<g id="wheel-rotor" transform="rotate(${wheelRotation} ${cx} ${cy})">`;
+
+  rings.forEach((ring, rIdx) => {
+    html += `<circle cx="${cx}" cy="${cy}" r="${ring.r}" fill="${ring.fill}" stroke="#9C8B70" stroke-width="2" />`;
+    const count = ring.letters.length;
+    ring.letters.forEach((letter, i) => {
+      const angleDeg = (360 / count) * i - 90;
+      const angleRad = (angleDeg * Math.PI) / 180;
+      const x = cx + ring.textR * Math.cos(angleRad);
+      const y = cy + ring.textR * Math.sin(angleRad);
+
+      html += `
+        <g class="wheel-letter-btn" data-letter="${letter}" style="cursor:pointer;">
+          <circle cx="${x}" cy="${y}" r="16" fill="transparent" />
+          <text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central"
+                font-size="18" font-weight="800" fill="#1E1B16"
+                transform="rotate(${-wheelRotation} ${x} ${y})">${letter}</text>
+        </g>
+      `;
+    });
+  });
+
+  // Center dot
+  html += `<circle cx="${cx}" cy="${cy}" r="9" fill="#12312B" />`;
+  html += `</g>`;
+  svg.innerHTML = html;
+
+  // Bind click on each letter in the wheel
+  svg.querySelectorAll('.wheel-letter-btn').forEach(el => {
+    el.addEventListener('pointerup', (e) => {
+      if (Math.abs(dragDistance) < 6) {
+        const letter = el.getAttribute('data-letter');
+        assignLetter(letter);
+      }
+    });
+  });
+}
+
+let dragDistance = 0;
+const wheelWrapper = document.getElementById('wheel-wrapper');
+
+function getPointerAngle(e) {
+  const rect = wheelWrapper.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  return Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+}
+
+wheelWrapper.addEventListener('pointerdown', (e) => {
+  isDragging = true;
+  dragDistance = 0;
+  startAngle = getPointerAngle(e) - wheelRotation;
+  lastTickStep = Math.round(wheelRotation / 30);
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  const currentAngle = getPointerAngle(e);
+  const newRot = currentAngle - startAngle;
+  dragDistance += Math.abs(newRot - wheelRotation);
+  wheelRotation = newRot;
+
+  const step = Math.round(wheelRotation / 30);
+  if (step !== lastTickStep) {
+    sfx.tick();
+    lastTickStep = step;
+  }
+  renderWheel();
+});
+
+window.addEventListener('pointerup', () => {
+  isDragging = false;
+});
+
+/* ================= INPUT & WIN LOGIC ================= */
+function assignLetter(letter) {
+  if (selectedNum === null) return;
+  if (prefilledNums.has(selectedNum)) {
+    moveToNextEmpty();
+    return;
+  }
+
+  sfx.place();
+  // Remove if this letter was already assigned to another number (enforces 1-to-1 unique letters)
+  for (const [numKey, val] of Object.entries(userGuess)) {
+    if (val === letter && !prefilledNums.has(Number(numKey))) {
+      delete userGuess[numKey];
+    }
+  }
+
+  userGuess[selectedNum] = letter;
+  renderBoard();
+
+  if (checkWin()) {
+    handleWin();
+  } else {
+    moveToNextEmpty();
+  }
+}
+
+function clearSelected() {
+  if (selectedNum === null || prefilledNums.has(selectedNum)) return;
+  sfx.click();
+  delete userGuess[selectedNum];
+  renderBoard();
+}
+
+function useHint() {
+  if (selectedNum === null) return;
+  const correctChar = numToChar[selectedNum];
+  if (!correctChar) return;
+
+  // Clear any wrong placement of correctChar elsewhere
+  for (const [numKey, val] of Object.entries(userGuess)) {
+    if (val === correctChar) delete userGuess[numKey];
+  }
+
+  userGuess[selectedNum] = correctChar;
+  prefilledNums.add(selectedNum);
+  sfx.place();
+  renderBoard();
+
+  if (checkWin()) {
+    handleWin();
+  } else {
+    moveToNextEmpty();
+  }
+}
+
+function moveToNextEmpty() {
+  const data = LEVELS_DATA[currentLevelIdx];
+  const sequence = (data.clueWord + data.phrase).replace(/[^A-Z]/g, '');
+  for (const ch of sequence) {
+    const num = charToNum[ch];
+    if (!userGuess[num]) {
+      selectedNum = num;
+      renderBoard();
+      return;
+    }
+  }
+}
+
+function checkWin() {
+  for (const [numStr, expectedChar] of Object.entries(numToChar)) {
+    if (userGuess[numStr] !== expectedChar) return false;
+  }
+  return true;
+}
+
+function handleWin() {
+  sfx.win();
+  const lvlNum = currentLevelIdx + 1;
+  if (!completedLevels.includes(lvlNum)) {
+    completedLevels.push(lvlNum);
+    localStorage.setItem('crypto_completed', JSON.stringify(completedLevels));
+  }
+  if (lvlNum >= unlockedLevel && lvlNum < 100) {
+    unlockedLevel = lvlNum + 1;
+    localStorage.setItem('crypto_unlocked', String(unlockedLevel));
+  }
+
+  document.getElementById('solved-quote-text').textContent = `"${LEVELS_DATA[currentLevelIdx].phrase}"`;
+  setTimeout(() => {
+    document.getElementById('win-modal').classList.add('active');
+  }, 350);
+}
+
+function nextLevel() {
+  closeModal('win-modal');
+  if (currentLevelIdx + 1 < 100) {
+    startLevel(currentLevelIdx + 1);
+  } else {
+    showScreen('level-screen');
+  }
+}
+</script>
+</body>
+  </html>
+  
