@@ -15,6 +15,7 @@
     --text-dark: #1E1B16;
     --accent-gold: #E5A922;
     --danger-red: #D62828;
+    --active-blue: #1E56A0;
   }
 
   * {
@@ -49,13 +50,12 @@
     overflow: hidden;
   }
 
-  /* SCREENS */
   .screen {
     position: absolute;
     inset: 0;
     display: none;
     flex-direction: column;
-    padding: 16px;
+    padding: 12px 14px;
   }
 
   .screen.active {
@@ -67,23 +67,24 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 48px;
+    height: 44px;
     z-index: 10;
+    flex-shrink: 0;
   }
 
   .icon-btn {
     background: #EAE0CA;
     border: 2px solid #C6B79B;
     color: var(--text-dark);
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    font-size: 20px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    font-size: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 3px 0 #B5A588;
+    box-shadow: 0 2px 0 #B5A588;
   }
 
   .icon-btn:active {
@@ -110,12 +111,12 @@
   .logo-badge {
     display: flex;
     gap: 8px;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
   }
 
   .logo-tile {
-    width: 54px;
-    height: 62px;
+    width: 52px;
+    height: 60px;
     background: var(--tile-filled);
     border: 2px solid #9E7316;
     border-radius: 10px;
@@ -124,7 +125,7 @@
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 26px;
+    font-size: 25px;
     box-shadow: 0 4px 0 #9E7316;
   }
 
@@ -136,7 +137,7 @@
 
   .game-title {
     font-family: Georgia, serif;
-    font-size: 34px;
+    font-size: 32px;
     font-weight: 800;
     color: var(--card-green);
     line-height: 1.15;
@@ -146,15 +147,15 @@
   .game-subtitle {
     font-size: 15px;
     color: #5C5242;
-    margin-bottom: 36px;
+    margin-bottom: 32px;
   }
 
   .start-btn {
     background: var(--card-green);
     color: #FFF9E6;
     border: none;
-    padding: 18px 64px;
-    font-size: 22px;
+    padding: 16px 60px;
+    font-size: 21px;
     font-weight: 800;
     letter-spacing: 1.5px;
     border-radius: 16px;
@@ -171,7 +172,7 @@
   /* LEVEL SELECT SCREEN */
   .screen-title {
     font-family: Georgia, serif;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 700;
     color: var(--card-green);
   }
@@ -181,9 +182,9 @@
     overflow-y: auto;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    padding: 16px 4px 24px;
-    margin-top: 8px;
+    gap: 10px;
+    padding: 12px 4px 20px;
+    margin-top: 6px;
   }
 
   .lvl-card {
@@ -215,7 +216,7 @@
   }
 
   .lvl-num {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
   }
 
@@ -223,53 +224,69 @@
     font-size: 9px;
     font-weight: 700;
     text-transform: uppercase;
-    margin-top: 3px;
+    margin-top: 2px;
     color: #5C5242;
   }
 
   /* GAMEPLAY SCREEN */
   #game-screen {
     justify-content: space-between;
-    padding: 12px 14px 14px;
+    padding: 8px 10px 10px;
+    gap: 4px;
   }
 
   .status-center {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
 
   .level-pill {
     background: var(--card-green);
     color: #FFF9E6;
-    padding: 4px 14px;
+    padding: 3px 12px;
     border-radius: 20px;
     font-weight: 700;
-    font-size: 13px;
-    letter-spacing: 0.5px;
+    font-size: 12px;
+    letter-spacing: 0.4px;
   }
 
   .hearts-bar {
-    font-size: 15px;
-    letter-spacing: 3px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    line-height: 1.1;
+  }
+
+  /* STEP PROGRESS BADGE */
+  .step-info {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #5C5242;
+    background: #EAE0CA;
+    padding: 3px 10px;
+    border-radius: 10px;
+    align-self: center;
+    flex-shrink: 0;
   }
 
   /* PHRASE BOARD */
   .phrase-board {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     align-content: center;
-    gap: 12px 14px;
-    padding: 6px 4px;
+    gap: 6px 10px;
+    padding: 2px;
     overflow-y: auto;
   }
 
   .word-group {
     display: flex;
-    gap: 4px;
+    gap: 3px;
     flex-wrap: nowrap;
   }
 
@@ -281,18 +298,18 @@
   }
 
   .char-box {
-    width: 30px;
-    height: 36px;
+    width: 26px;
+    height: 30px;
     background: var(--tile-empty);
-    border: 1.8px solid var(--tile-border);
-    border-radius: 7px;
+    border: 1.6px solid var(--tile-border);
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 19px;
+    font-size: 16px;
     font-weight: 800;
     color: var(--text-dark);
-    transition: all 0.15s;
+    transition: all 0.12s;
   }
 
   .letter-cell.filled .char-box {
@@ -301,9 +318,9 @@
   }
 
   .letter-cell.selected .char-box {
-    border: 2.5px solid #1E56A0;
+    border: 2.2px solid var(--active-blue);
     box-shadow: 0 0 0 2px rgba(30, 86, 160, 0.25);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .letter-cell.wrong .char-box {
@@ -321,37 +338,52 @@
   }
 
   .num-label {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
-    margin-top: 3px;
+    margin-top: 2px;
+    line-height: 1;
     color: #3E3629;
   }
 
-  /* CLUE CARD */
+  /* CLUE CARD (Step-by-Step Active Paheli) */
   .clue-banner {
     background: var(--card-green);
-    border-radius: 16px;
-    padding: 10px 14px;
+    border-radius: 14px;
+    padding: 9px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin: 4px 0;
-    box-shadow: 0 4px 12px rgba(18, 49, 43, 0.2);
+    gap: 8px;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(18, 49, 43, 0.18);
+  }
+
+  .clue-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .clue-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #EAB338;
   }
 
   .clue-text {
     font-family: Georgia, serif;
     color: #FFFDF7;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
-    flex: 1;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
   .clue-boxes {
     display: flex;
-    gap: 5px;
+    gap: 4px;
   }
 
   .clue-cell {
@@ -362,29 +394,36 @@
   }
 
   .clue-box {
-    width: 32px;
-    height: 36px;
+    width: 30px;
+    height: 33px;
     background: var(--tile-clue);
-    border-radius: 7px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 800;
     color: var(--text-dark);
     border: 2px solid transparent;
   }
 
+  .clue-cell.filled .clue-box {
+    background: var(--tile-filled);
+    border-color: #9E7316;
+  }
+
   .clue-cell.selected .clue-box {
-    border-color: var(--tile-filled);
-    background: #FFE8A3;
+    border-color: #4EA8DE;
+    background: #FFF3BF;
+    box-shadow: 0 0 0 2px rgba(78, 168, 222, 0.45);
   }
 
   .clue-num {
     color: #D8E2DC;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
-    margin-top: 3px;
+    margin-top: 2px;
+    line-height: 1;
   }
 
   /* WHEEL SELECTOR */
@@ -393,22 +432,22 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding-top: 2px;
+    flex-shrink: 0;
     position: relative;
   }
 
   .wheel-pointer {
     width: 0;
     height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 10px solid var(--card-green);
-    margin-bottom: 4px;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 9px solid var(--card-green);
+    margin-bottom: 2px;
   }
 
   .wheel-wrapper {
-    width: 242px;
-    height: 242px;
+    width: 216px;
+    height: 216px;
     position: relative;
     border-radius: 50%;
     touch-action: none;
@@ -426,8 +465,8 @@
     justify-content: space-between;
     align-items: center;
     position: absolute;
-    bottom: 4px;
-    padding: 0 6px;
+    bottom: 2px;
+    padding: 0 4px;
     pointer-events: none;
   }
 
@@ -435,13 +474,13 @@
     pointer-events: auto;
     background: #EAE0CA;
     border: 2px solid #B5A588;
-    border-radius: 12px;
-    padding: 8px 13px;
-    font-size: 13px;
+    border-radius: 11px;
+    padding: 6px 11px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--text-dark);
     cursor: pointer;
-    box-shadow: 0 3px 0 #B5A588;
+    box-shadow: 0 2px 0 #B5A588;
   }
 
   .action-pill:active {
@@ -611,12 +650,12 @@
         <div class="logo-tile">E<span>5</span></div>
       </div>
       <h1 class="game-title">Code Wheel<br>& Puzzle</h1>
-      <p class="game-subtitle" id="home-level-count">Crack the secret code across 100 levels</p>
+      <p class="game-subtitle" id="home-level-count">Solve clue by clue across 100 levels</p>
       <button class="start-btn" onclick="showScreen('level-screen')">START</button>
     </div>
 
-    <div style="text-align:center; font-size:12px; color:#7A6E5B; padding-bottom:8px;">
-      Easy • Medium • Hard • Very Hard
+    <div style="text-align:center; font-size:12px; color:#7A6E5B; padding-bottom:6px;">
+      A=1, B=2 ... Z=26 • Easy to Very Hard
     </div>
   </div>
 
@@ -641,12 +680,17 @@
       <button class="icon-btn" onclick="openSettings()">⚙️</button>
     </div>
 
+    <div class="step-info" id="step-info">Paheli 1 / 4 • A=1, B=2 ... Z=26</div>
+
     <!-- Top Phrase Boxes -->
     <div class="phrase-board" id="phrase-board"></div>
 
-    <!-- Middle Clue Box -->
+    <!-- Middle Active Clue Box (Advances to next paheli automatically!) -->
     <div class="clue-banner">
-      <div class="clue-text" id="clue-text">After night</div>
+      <div class="clue-left">
+        <div class="clue-tag" id="clue-tag">CLUE PAHELI 1</div>
+        <div class="clue-text" id="clue-text">After night</div>
+      </div>
       <div class="clue-boxes" id="clue-boxes"></div>
     </div>
 
@@ -699,7 +743,7 @@
   <!-- LEVEL COMPLETE MODAL -->
   <div class="modal-overlay" id="win-modal">
     <div class="modal-card">
-      <div class="modal-title">🎉 Code Cracked!</div>
+      <div class="modal-title">🎉 Level Complete!</div>
       <div class="solved-quote" id="solved-quote-text"></div>
       <button class="modal-primary-btn" onclick="nextLevel()">Next Level →</button>
     </div>
@@ -710,8 +754,8 @@
 <script>
 /* =====================================================================
    LEVELS DATABASE (100 LEVELS: EASY -> VERY HARD)
-   Naye levels add karne ke liye bas is array ke end mein naya object jodein:
-   { phrase: "YOUR NEW SENTENCE", clueText: "Hint text", clueWord: "WORD" }
+   Level 1: "After night" -> DAY (phir usi level mein aage ke words!)
+   Level 2: "Not a cat"   -> DOG
    ===================================================================== */
 const LEVELS_DATA = [
   // 1 - 25: EASY
@@ -846,6 +890,10 @@ const sfx = {
   click: () => playTone(520, 'triangle', 0.06, 0.1),
   tick: () => playTone(340, 'sine', 0.03, 0.05),
   place: () => playTone(680, 'sine', 0.09, 0.12),
+  stepWin: () => {
+    playTone(587.33, 'triangle', 0.09, 0.13);
+    setTimeout(() => playTone(880, 'triangle', 0.14, 0.13), 90);
+  },
   wrong: () => {
     playTone(190, 'sawtooth', 0.15, 0.14);
     setTimeout(() => playTone(150, 'sawtooth', 0.2, 0.14), 120);
@@ -867,7 +915,7 @@ function toggleSound() {
 
 /* ================= GAME STATE ================= */
 const TOTAL_LEVELS = LEVELS_DATA.length;
-document.getElementById('home-level-count').textContent = `Crack the secret code across ${TOTAL_LEVELS} levels`;
+document.getElementById('home-level-count').textContent = `Solve clue by clue across ${TOTAL_LEVELS} levels`;
 
 let unlockedLevel = parseInt(localStorage.getItem('cwp_unlocked') || '1', 10);
 let completedLevels = JSON.parse(localStorage.getItem('cwp_completed') || '[]');
@@ -879,6 +927,10 @@ let userGuess = {};
 let prefilledNums = new Set();
 let selectedNum = null;
 let wrongNumFlash = null;
+
+// Step-by-Step Paheli Queue inside each level
+let levelSteps = [];
+let currentStepIdx = 0;
 
 // 3 Mistakes System
 const MAX_MISTAKES = 3;
@@ -935,7 +987,7 @@ function renderLevelGrid() {
   }
 }
 
-/* ================= CIPHER & LEVEL GENERATOR ================= */
+/* ================= CIPHER & STEP GENERATOR ================= */
 function startLevel(idx) {
   currentLevelIdx = idx;
   const lvlNum = idx + 1;
@@ -947,69 +999,100 @@ function startLevel(idx) {
 
   document.getElementById('level-header').textContent = `LEVEL ${lvlNum} • ${getDifficultyLabel(lvlNum)}`;
 
-  // 1. Collect unique letters
-  const allLettersSet = new Set();
-  for (const ch of (data.phrase + data.clueWord)) {
-    if (ch >= 'A' && ch <= 'Z') allLettersSet.add(ch);
-  }
-  const uniqueLetters = Array.from(allLettersSet);
-
-  // 2. Assign strictly UNIQUE numbers (1..26) to each unique letter (NO REPEATS)
-  const pool = Array.from({ length: 26 }, (_, i) => i + 1);
-  let seed = lvlNum * 9973;
-  const seededRand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(seededRand() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-
+  // Clear mapping: A=1, B=2 ... Z=26 (Easy to understand!)
   charToNum = {};
   numToChar = {};
   userGuess = {};
   prefilledNums = new Set();
 
-  uniqueLetters.forEach((ch, index) => {
-    const num = pool[index];
+  for (let i = 0; i < 26; i++) {
+    const ch = String.fromCharCode(65 + i);
+    const num = i + 1;
     charToNum[ch] = num;
     numToChar[num] = ch;
-  });
-
-  // 3. Pre-fill starting letters
-  const revealRatio = lvlNum <= 25 ? 0.30 : lvlNum <= 50 ? 0.22 : lvlNum <= 75 ? 0.15 : 0.10;
-  const revealCount = Math.max(1, Math.floor(uniqueLetters.length * revealRatio));
-  const shuffledForReveal = [...uniqueLetters].sort(() => seededRand() - 0.5);
-
-  for (let i = 0; i < revealCount; i++) {
-    const ch = shuffledForReveal[i];
-    const num = charToNum[ch];
-    prefilledNums.add(num);
-    userGuess[num] = ch;
   }
 
-  // 4. Wheel letters (16 unique letters)
+  // Build Step-by-Step Paheli queue for this level:
+  // Step 1: The main Clue (e.g. "After night" -> DAY)
+  // Next Steps: Words from the phrase one by one!
+  levelSteps = [
+    { tag: 'CLUE 1', text: data.clueText, word: data.clueWord }
+  ];
+  const words = data.phrase.split(' ');
+  const usedWords = new Set([data.clueWord]);
+  words.forEach((w, i) => {
+    if (!usedWords.has(w) && w.length >= 2) {
+      usedWords.add(w);
+      levelSteps.push({
+        tag: `WORD ${i + 1}`,
+        text: `Find ${w.length}-letter word`,
+        word: w
+      });
+    }
+  });
+  currentStepIdx = 0;
+
+  // Build wheel letters (unique letters in level, max 16)
+  const allLettersSet = new Set();
+  for (const ch of (data.phrase + data.clueWord)) {
+    if (ch >= 'A' && ch <= 'Z') allLettersSet.add(ch);
+  }
+  const uniqueLetters = Array.from(allLettersSet);
   const wheelSet = new Set(uniqueLetters);
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   for (const ch of alphabet) {
     if (wheelSet.size >= 16) break;
     wheelSet.add(ch);
   }
-  wheelLetters = Array.from(wheelSet).sort(() => seededRand() - 0.5);
+  wheelLetters = Array.from(wheelSet);
   wheelRotation = 0;
 
+  // Select first empty letter in the active clue step
   selectedNum = null;
-  for (const ch of data.phrase) {
-    if (ch >= 'A' && ch <= 'Z' && !userGuess[charToNum[ch]]) {
-      selectedNum = charToNum[ch];
-      break;
-    }
-  }
+  selectFirstEmptyInCurrentStep();
 
   showScreen('game-screen');
   renderBoard();
   renderWheel();
+}
+
+function selectFirstEmptyInCurrentStep() {
+  const step = levelSteps[currentStepIdx];
+  if (step) {
+    for (const ch of step.word) {
+      const num = charToNum[ch];
+      if (!userGuess[num]) {
+        selectedNum = num;
+        return;
+      }
+    }
+  }
+  // Fallback: first empty in phrase
+  const data = LEVELS_DATA[currentLevelIdx];
+  for (const ch of data.phrase) {
+    if (ch >= 'A' && ch <= 'Z' && !userGuess[charToNum[ch]]) {
+      selectedNum = charToNum[ch];
+      return;
+    }
+  }
+}
+
+function isStepComplete(step) {
+  for (const ch of step.word) {
+    if (userGuess[charToNum[ch]] !== ch) return false;
+  }
+  return true;
+}
+
+function advanceStepIfNeeded() {
+  let advanced = false;
+  while (currentStepIdx < levelSteps.length - 1 && isStepComplete(levelSteps[currentStepIdx])) {
+    currentStepIdx++;
+    advanced = true;
+  }
+  if (advanced && !checkWin()) {
+    sfx.stepWin();
+  }
 }
 
 function updateHeartsUI() {
@@ -1048,16 +1131,22 @@ function renderBoard() {
     board.appendChild(wordDiv);
   });
 
-  // Render Clue Section
-  document.getElementById('clue-text').textContent = data.clueText;
+  // Update Step Progress & Active Clue Banner
+  const activeStep = levelSteps[currentStepIdx] || levelSteps[0];
+  document.getElementById('step-info').textContent =
+    `Paheli ${currentStepIdx + 1} / ${levelSteps.length} • A=1, B=2 ... Z=26`;
+  document.getElementById('clue-tag').textContent = activeStep.tag;
+  document.getElementById('clue-text').textContent = activeStep.text;
+
   const clueContainer = document.getElementById('clue-boxes');
   clueContainer.innerHTML = '';
 
-  for (const ch of data.clueWord) {
+  for (const ch of activeStep.word) {
     const num = charToNum[ch];
     const guess = userGuess[num] || '';
     const cCell = document.createElement('div');
     cCell.className = 'clue-cell';
+    if (guess) cCell.classList.add('filled');
     if (num === selectedNum) cCell.classList.add('selected');
 
     cCell.innerHTML = `
@@ -1162,13 +1251,13 @@ window.addEventListener('pointerup', () => {
 function assignLetter(letter) {
   if (selectedNum === null) return;
   if (prefilledNums.has(selectedNum)) {
-    moveToNextEmpty();
+    selectFirstEmptyInCurrentStep();
+    renderBoard();
     return;
   }
 
   const correctLetter = numToChar[selectedNum];
 
-  // Check if the player picked the WRONG letter
   if (letter !== correctLetter) {
     sfx.wrong();
     mistakesCount++;
@@ -1185,7 +1274,6 @@ function assignLetter(letter) {
       wrongNumFlash = null;
       renderBoard();
 
-      // Trigger Ad Modal after 3 wrong moves
       if (mistakesCount >= MAX_MISTAKES) {
         document.getElementById('gameover-modal').classList.add('active');
       }
@@ -1193,34 +1281,26 @@ function assignLetter(letter) {
     return;
   }
 
-  // Correct letter placed!
   sfx.place();
   userGuess[selectedNum] = letter;
-  prefilledNums.add(selectedNum); // Lock correct letter
-  renderBoard();
+  prefilledNums.add(selectedNum);
+
+  advanceStepIfNeeded();
 
   if (checkWin()) {
+    renderBoard();
     handleWin();
   } else {
-    moveToNextEmpty();
+    selectFirstEmptyInCurrentStep();
+    renderBoard();
   }
 }
 
-/* ================= REWARDED AD HANDLER ================= */
 function triggerRewardedAd() {
   closeModal('gameover-modal');
   const adModal = document.getElementById('ad-player-modal');
   const countdownEl = document.getElementById('ad-countdown');
   adModal.classList.add('active');
-
-  /* ----------------------------------------------------------------
-     NOTE: Yahan aap apna real Rewarded Ad SDK call laga sakte hain:
-     Example (AdMob / Poki / CrazyGames / AdSense):
-     adBreak({
-       type: 'reward',
-       adBreakDone: () => { grantAdReward(); }
-     });
-     ---------------------------------------------------------------- */
 
   let timeLeft = 5;
   countdownEl.textContent = timeLeft;
@@ -1237,7 +1317,6 @@ function triggerRewardedAd() {
 }
 
 function grantAdReward() {
-  // Restore 3 hearts and continue from the same spot
   mistakesCount = 0;
   updateHeartsUI();
   sfx.win();
@@ -1263,31 +1342,24 @@ function useHint() {
   userGuess[selectedNum] = correctChar;
   prefilledNums.add(selectedNum);
   sfx.place();
-  renderBoard();
+
+  advanceStepIfNeeded();
 
   if (checkWin()) {
+    renderBoard();
     handleWin();
   } else {
-    moveToNextEmpty();
-  }
-}
-
-function moveToNextEmpty() {
-  const data = LEVELS_DATA[currentLevelIdx];
-  const sequence = (data.clueWord + data.phrase).replace(/[^A-Z]/g, '');
-  for (const ch of sequence) {
-    const num = charToNum[ch];
-    if (!userGuess[num]) {
-      selectedNum = num;
-      renderBoard();
-      return;
-    }
+    selectFirstEmptyInCurrentStep();
+    renderBoard();
   }
 }
 
 function checkWin() {
-  for (const [numStr, expectedChar] of Object.entries(numToChar)) {
-    if (userGuess[numStr] !== expectedChar) return false;
+  const data = LEVELS_DATA[currentLevelIdx];
+  for (const ch of (data.phrase + data.clueWord)) {
+    if (ch >= 'A' && ch <= 'Z') {
+      if (userGuess[charToNum[ch]] !== ch) return false;
+    }
   }
   return true;
 }
