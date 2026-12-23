@@ -258,7 +258,6 @@
     line-height: 1.1;
   }
 
-  /* STEP PROGRESS BADGE */
   .step-info {
     text-align: center;
     font-size: 11px;
@@ -345,7 +344,7 @@
     color: #3E3629;
   }
 
-  /* CLUE CARD (Step-by-Step Active Paheli) */
+  /* CLUE CARD */
   .clue-banner {
     background: var(--card-green);
     border-radius: 14px;
@@ -537,7 +536,7 @@
     background: #EAE0CA;
     padding: 14px 16px;
     border-radius: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
     font-weight: 700;
     font-size: 16px;
   }
@@ -644,18 +643,18 @@
 
     <div class="home-center">
       <div class="logo-badge">
-        <div class="logo-tile">C<span>3</span></div>
-        <div class="logo-tile" style="background:#FFF9E6;">O<span>15</span></div>
-        <div class="logo-tile">D<span>4</span></div>
-        <div class="logo-tile">E<span>5</span></div>
+        <div class="logo-tile">C<span>?</span></div>
+        <div class="logo-tile" style="background:#FFF9E6;">O<span>?</span></div>
+        <div class="logo-tile">D<span>?</span></div>
+        <div class="logo-tile">E<span>?</span></div>
       </div>
       <h1 class="game-title">Code Wheel<br>& Puzzle</h1>
-      <p class="game-subtitle" id="home-level-count">Solve clue by clue across 100 levels</p>
+      <p class="game-subtitle" id="home-level-count">Solve riddles & quotes with zero repeats</p>
       <button class="start-btn" onclick="showScreen('level-screen')">START</button>
     </div>
 
     <div style="text-align:center; font-size:12px; color:#7A6E5B; padding-bottom:6px;">
-      A=1, B=2 ... Z=26 • Easy to Very Hard
+      Shuffled Cipher • Unique Quotes • 3 Strikes Ad
     </div>
   </div>
 
@@ -680,15 +679,15 @@
       <button class="icon-btn" onclick="openSettings()">⚙️</button>
     </div>
 
-    <div class="step-info" id="step-info">Paheli 1 / 4 • A=1, B=2 ... Z=26</div>
+    <div class="step-info" id="step-info">Paheli 1 • Solve the riddle first</div>
 
     <!-- Top Phrase Boxes -->
     <div class="phrase-board" id="phrase-board"></div>
 
-    <!-- Middle Active Clue Box (Advances to next paheli automatically!) -->
+    <!-- Middle Active Clue Box -->
     <div class="clue-banner">
       <div class="clue-left">
-        <div class="clue-tag" id="clue-tag">CLUE PAHELI 1</div>
+        <div class="clue-tag" id="clue-tag">PAHELI</div>
         <div class="clue-text" id="clue-text">After night</div>
       </div>
       <div class="clue-boxes" id="clue-boxes"></div>
@@ -715,7 +714,8 @@
         <span>🔊 Sound Effects</span>
         <button class="toggle-btn" id="sound-toggle-btn" onclick="toggleSound()">ON</button>
       </div>
-      <button class="modal-primary-btn" onclick="closeModal('settings-modal')">Done</button>
+      <button class="modal-secondary-btn" onclick="resetUsedQuotes()">↻ Reset Used Quotes History</button>
+      <button class="modal-primary-btn" style="margin-top:12px;" onclick="closeModal('settings-modal')">Done</button>
     </div>
   </div>
 
@@ -753,118 +753,115 @@
 
 <script>
 /* =====================================================================
-   LEVELS DATABASE (100 LEVELS: EASY -> VERY HARD)
-   Level 1: "After night" -> DAY (phir usi level mein aage ke words!)
-   Level 2: "Not a cat"   -> DOG
+   LARGE UNIQUE QUOTES & RIDDLES POOL (100+ Levels, Zero Repeats)
+   Aap is array mein jitne chahe naye quotes add kar sakte hain.
    ===================================================================== */
-const LEVELS_DATA = [
-  // 1 - 25: EASY
+const QUOTES_POOL = [
   { phrase: "DARE GREATLY AND SEE WHAT UNFOLDS", clueText: "After night", clueWord: "DAY" },
+  { phrase: "OPPOSITE OF YES IS ALWAYS CLEAR", clueText: "Opposite of yes", clueWord: "NO" },
   { phrase: "GOOD DOGS LOVE LONG WALKS", clueText: "Not a cat", clueWord: "DOG" },
   { phrase: "BRIGHT SUN SHINES ALL DAY", clueText: "Star in sky", clueWord: "SUN" },
-  { phrase: "STAY CALM AND WORK HARD", clueText: "Peaceful mind", clueWord: "CALM" },
-  { phrase: "SMALL STEPS LEAD TO BIG WINS", clueText: "Large size", clueWord: "BIG" },
-  { phrase: "KIND WORDS COST NOTHING AT ALL", clueText: "Nice and caring", clueWord: "KIND" },
+  { phrase: "STAY CALM AND WORK HARD", clueText: "Opposite of panic", clueWord: "CALM" },
+  { phrase: "SMALL STEPS LEAD TO BIG WINS", clueText: "Opposite of small", clueWord: "BIG" },
+  { phrase: "KIND WORDS COST NOTHING AT ALL", clueText: "Opposite of cruel", clueWord: "KIND" },
   { phrase: "BLUE SKY AFTER SUMMER RAIN", clueText: "Water from clouds", clueWord: "RAIN" },
   { phrase: "READ MORE BOOKS EVERY WEEK", clueText: "Seven days", clueWord: "WEEK" },
-  { phrase: "TRUE FRIENDS HELP IN NEED", clueText: "Not false", clueWord: "TRUE" },
+  { phrase: "TRUE FRIENDS HELP IN NEED", clueText: "Opposite of false", clueWord: "TRUE" },
   { phrase: "FRESH AIR CLEARS THE MIND", clueText: "We breathe it", clueWord: "AIR" },
-  { phrase: "DREAM BIG AND START TODAY", clueText: "Present day", clueWord: "TODAY" },
+  { phrase: "DREAM BIG AND START TODAY", clueText: "Opposite of yesterday", clueWord: "TODAY" },
   { phrase: "TIME FLIES WHEN HAVING FUN", clueText: "Clock measures", clueWord: "TIME" },
   { phrase: "HOPE LIGHTS THE DARKEST PATH", clueText: "Opposite of dark", clueWord: "LIGHT" },
-  { phrase: "SMILE OFTEN AND STAY HAPPY", clueText: "Joyful feeling", clueWord: "HAPPY" },
+  { phrase: "SMILE OFTEN AND STAY HAPPY", clueText: "Opposite of sad", clueWord: "HAPPY" },
   { phrase: "HARD WORK ALWAYS PAYS OFF", clueText: "Opposite of soft", clueWord: "HARD" },
   { phrase: "CLEAN WATER SAVES MANY LIVES", clueText: "We drink it", clueWord: "WATER" },
-  { phrase: "LEARN SOMETHING NEW EACH DAY", clueText: "Not old", clueWord: "NEW" },
-  { phrase: "BRAVE HEARTS NEVER GIVE UP", clueText: "Courageous", clueWord: "BRAVE" },
+  { phrase: "LEARN SOMETHING NEW EACH DAY", clueText: "Opposite of old", clueWord: "NEW" },
+  { phrase: "BRAVE HEARTS NEVER GIVE UP", clueText: "Opposite of afraid", clueWord: "BRAVE" },
   { phrase: "GREEN TREES GIVE COOL SHADE", clueText: "Forest plants", clueWord: "TREES" },
-  { phrase: "SWEET HONEY FROM BUSY BEES", clueText: "Yellow insects", clueWord: "BEES" },
+  { phrase: "SWEET HONEY FROM BUSY BEES", clueText: "Opposite of sour", clueWord: "SWEET" },
   { phrase: "QUIET NIGHTS BRING DEEP SLEEP", clueText: "Opposite of loud", clueWord: "QUIET" },
-  { phrase: "SHARP MINDS SOLVE HARD PUZZLES", clueText: "Brain games", clueWord: "PUZZLES" },
-  { phrase: "WARM TEA ON A COLD MORNING", clueText: "Hot drink", clueWord: "TEA" },
-  { phrase: "FAST TRAINS CROSS HIGH BRIDGES", clueText: "Very quick", clueWord: "FAST" },
+  { phrase: "SHARP MINDS SOLVE HARD PUZZLES", clueText: "Opposite of dull", clueWord: "SHARP" },
+  { phrase: "WARM TEA ON A COLD MORNING", clueText: "Opposite of hot", clueWord: "COLD" },
+  { phrase: "FAST TRAINS CROSS HIGH BRIDGES", clueText: "Opposite of slow", clueWord: "FAST" },
   { phrase: "STARS GLOW IN THE DARK SKY", clueText: "Night lights", clueWord: "STARS" },
-
-  // 26 - 50: MEDIUM
   { phrase: "ACTION IS THE KEY TO ALL SUCCESS", clueText: "Opens a lock", clueWord: "KEY" },
   { phrase: "EVERY CLOUD HAS A SILVER LINING", clueText: "Precious metal", clueWord: "SILVER" },
-  { phrase: "PATIENCE AND TIME DO MORE THAN FORCE", clueText: "Clock ticks", clueWord: "TIME" },
-  { phrase: "KNOWLEDGE IS POWER IN EVERY FIELD", clueText: "Strength", clueWord: "POWER" },
-  { phrase: "GREAT OAKS FROM LITTLE ACORNS GROW", clueText: "Large trees", clueWord: "OAKS" },
+  { phrase: "PATIENCE AND TIME DO MORE THAN FORCE", clueText: "Opposite of anger", clueWord: "PATIENCE" },
+  { phrase: "KNOWLEDGE IS POWER IN EVERY FIELD", clueText: "Opposite of weakness", clueWord: "POWER" },
+  { phrase: "GREAT OAKS FROM LITTLE ACORNS GROW", clueText: "Opposite of shrink", clueWord: "GROW" },
   { phrase: "FORTUNE FAVORS THE BOLD AND BRAVE", clueText: "Good luck", clueWord: "FORTUNE" },
-  { phrase: "HONESTY IS ALWAYS THE BEST POLICY", clueText: "Speaking truth", clueWord: "HONESTY" },
+  { phrase: "HONESTY IS ALWAYS THE BEST POLICY", clueText: "Opposite of lie", clueWord: "HONESTY" },
   { phrase: "PRACTICE MAKES EVERY SKILL PERFECT", clueText: "Without flaws", clueWord: "PERFECT" },
-  { phrase: "SILENCE IS GOLDEN WHEN ANGER RISES", clueText: "Color of gold", clueWord: "GOLDEN" },
+  { phrase: "SILENCE IS GOLDEN WHEN ANGER RISES", clueText: "Opposite of noise", clueWord: "SILENCE" },
   { phrase: "WISDOM BEGINS IN WONDER AND CURIOUS MINDS", clueText: "Deep insight", clueWord: "WISDOM" },
-  { phrase: "BETTER LATE THAN NEVER TO START", clueText: "Not early", clueWord: "LATE" },
+  { phrase: "BETTER LATE THAN NEVER TO START", clueText: "Opposite of early", clueWord: "LATE" },
   { phrase: "LIGHT A CANDLE INSTEAD OF CURSING DARK", clueText: "Wax light", clueWord: "CANDLE" },
   { phrase: "ENERGY FLOWS WHERE ATTENTION GOES DAILY", clueText: "Power to work", clueWord: "ENERGY" },
-  { phrase: "PEACE BEGINS WITH A WARM SMILE", clueText: "No war", clueWord: "PEACE" },
+  { phrase: "PEACE BEGINS WITH A WARM SMILE", clueText: "Opposite of war", clueWord: "PEACE" },
   { phrase: "FOCUS ON PROGRESS NOT JUST PERFECTION", clueText: "Moving forward", clueWord: "PROGRESS" },
-  { phrase: "COURAGE IS GRACE UNDER HEAVY PRESSURE", clueText: "Bravery", clueWord: "COURAGE" },
-  { phrase: "SIMPLICITY IS THE ULTIMATE SOPHISTICATION", clueText: "Being simple", clueWord: "SIMPLICITY" },
-  { phrase: "CREATIVITY IS INTELLIGENCE HAVING FUN", clueText: "Enjoyment", clueWord: "FUN" },
-  { phrase: "HAPPINESS DEPENDS UPON OURSELVES ALONE", clueText: "Joy", clueWord: "HAPPINESS" },
+  { phrase: "COURAGE IS GRACE UNDER HEAVY PRESSURE", clueText: "Opposite of fear", clueWord: "COURAGE" },
+  { phrase: "SIMPLICITY IS THE ULTIMATE SOPHISTICATION", clueText: "Opposite of complex", clueWord: "SIMPLICITY" },
+  { phrase: "CREATIVITY IS INTELLIGENCE HAVING FUN", clueText: "Opposite of boredom", clueWord: "FUN" },
+  { phrase: "HAPPINESS DEPENDS UPON OURSELVES ALONE", clueText: "Opposite of sorrow", clueWord: "HAPPINESS" },
   { phrase: "TURN YOUR WOUNDS INTO DEEP WISDOM", clueText: "Injuries", clueWord: "WOUNDS" },
-  { phrase: "STILL WATERS RUN VERY DEEP INDEED", clueText: "Not shallow", clueWord: "DEEP" },
-  { phrase: "NOTHING VENTURED NOTHING EVER GAINED", clueText: "Zero amount", clueWord: "NOTHING" },
-  { phrase: "QUALITY IS NEVER AN ACCIDENT", clueText: "Excellence", clueWord: "QUALITY" },
-  { phrase: "BELIEVE YOU CAN AND YOU ARE HALFWAY", clueText: "Fifty percent", clueWord: "HALFWAY" },
+  { phrase: "STILL WATERS RUN VERY DEEP INDEED", clueText: "Opposite of shallow", clueWord: "DEEP" },
+  { phrase: "NOTHING VENTURED NOTHING EVER GAINED", clueText: "Opposite of everything", clueWord: "NOTHING" },
+  { phrase: "QUALITY IS NEVER AN ACCIDENT", clueText: "High standard", clueWord: "QUALITY" },
+  { phrase: "BELIEVE YOU CAN AND YOU ARE HALFWAY", clueText: "Opposite of doubt", clueWord: "BELIEVE" },
   { phrase: "MISTAKES ARE PROOF THAT YOU ARE TRYING", clueText: "Errors", clueWord: "MISTAKES" },
-
-  // 51 - 75: HARD
   { phrase: "THE JOURNEY OF A THOUSAND MILES BEGINS WITH ONE STEP", clueText: "Long trip", clueWord: "JOURNEY" },
   { phrase: "SUCCESS IS WALKING FROM FAILURE TO FAILURE WITH ENTHUSIASM", clueText: "Opposite of win", clueWord: "FAILURE" },
   { phrase: "IN THE MIDDLE OF DIFFICULTY LIES GREAT OPPORTUNITY", clueText: "Center point", clueWord: "MIDDLE" },
   { phrase: "DO NOT WAIT FOR THE STORM TO PASS LEARN TO DANCE IN RAIN", clueText: "Heavy weather", clueWord: "STORM" },
-  { phrase: "YOUR TIME IS LIMITED SO DO NOT WASTE IT LIVING ANOTHER LIFE", clueText: "Restricted", clueWord: "LIMITED" },
-  { phrase: "IT DOES NOT MATTER HOW SLOWLY YOU GO AS LONG AS YOU DO NOT STOP", clueText: "Not fast", clueWord: "SLOWLY" },
+  { phrase: "YOUR TIME IS LIMITED SO DO NOT WASTE IT LIVING ANOTHER LIFE", clueText: "Opposite of endless", clueWord: "LIMITED" },
+  { phrase: "IT DOES NOT MATTER HOW SLOWLY YOU GO AS LONG AS YOU DO NOT STOP", clueText: "Opposite of quickly", clueWord: "SLOWLY" },
   { phrase: "THE ONLY WAY TO DO GREAT WORK IS TO LOVE WHAT YOU DO", clueText: "Deep affection", clueWord: "LOVE" },
   { phrase: "WHAT WE THINK WE BECOME SO GUARD YOUR THOUGHTS CAREFULLY", clueText: "Ideas in mind", clueWord: "THOUGHTS" },
   { phrase: "STRIVE NOT TO BE A SUCCESS BUT RATHER TO BE OF VALUE", clueText: "Worth", clueWord: "VALUE" },
   { phrase: "LIFE IS TEN PERCENT WHAT HAPPENS AND NINETY HOW WE REACT", clueText: "Out of hundred", clueWord: "PERCENT" },
-  { phrase: "THE BEST TIME TO PLANT A TREE WAS TWENTY YEARS AGO", clueText: "Number twenty", clueWord: "TWENTY" },
+  { phrase: "THE BEST TIME TO PLANT A TREE WAS TWENTY YEARS AGO", clueText: "Double of ten", clueWord: "TWENTY" },
   { phrase: "AN UNEXAMINED LIFE IS NOT WORTH LIVING AT ALL", clueText: "Deserving", clueWord: "WORTH" },
-  { phrase: "FALL SEVEN TIMES AND STAND UP EIGHT TIMES STRONGER", clueText: "Number after seven", clueWord: "EIGHT" },
+  { phrase: "FALL SEVEN TIMES AND STAND UP EIGHT TIMES STRONGER", clueText: "After seven", clueWord: "EIGHT" },
   { phrase: "HAPPINESS IS NOT SOMETHING READY MADE IT COMES FROM ACTIONS", clueText: "Deeds done", clueWord: "ACTIONS" },
   { phrase: "LOGIC WILL GET YOU FROM A TO B IMAGINATION EVERYWHERE", clueText: "All places", clueWord: "EVERYWHERE" },
   { phrase: "WE ARE WHAT WE REPEATEDLY DO EXCELLENCE IS A HABIT", clueText: "Routine behavior", clueWord: "HABIT" },
   { phrase: "THE MIND IS EVERYTHING WHAT YOU THINK YOU BECOME", clueText: "All things", clueWord: "EVERYTHING" },
-  { phrase: "NEVER INTERRUPT YOUR ENEMY WHEN HE IS MAKING A MISTAKE", clueText: "Opponent", clueWord: "ENEMY" },
-  { phrase: "IF YOU WANT TO LIFT YOURSELF UP LIFT UP SOMEONE ELSE", clueText: "Raise higher", clueWord: "LIFT" },
+  { phrase: "NEVER INTERRUPT YOUR ENEMY WHEN HE IS MAKING A MISTAKE", clueText: "Opposite of friend", clueWord: "ENEMY" },
+  { phrase: "IF YOU WANT TO LIFT YOURSELF UP LIFT UP SOMEONE ELSE", clueText: "Opposite of drop", clueWord: "LIFT" },
   { phrase: "CHARACTER IS HOW YOU TREAT THOSE WHO CAN DO NOTHING FOR YOU", clueText: "Moral nature", clueWord: "CHARACTER" },
-  { phrase: "A SMOOTH SEA NEVER MADE A SKILLED SAILOR ON THE OCEAN", clueText: "Ship crew", clueWord: "SAILOR" },
+  { phrase: "A SMOOTH SEA NEVER MADE A SKILLED SAILOR ON THE OCEAN", clueText: "Opposite of rough", clueWord: "SMOOTH" },
   { phrase: "THE SECRET OF GETTING AHEAD IS SIMPLY GETTING STARTED", clueText: "Hidden truth", clueWord: "SECRET" },
   { phrase: "DO WHAT YOU CAN WITH WHAT YOU HAVE WHERE YOU ARE", clueText: "In what place", clueWord: "WHERE" },
-  { phrase: "WHATEVER YOU ARE BE A GOOD ONE AND STAY HUMBLE", clueText: "Modest", clueWord: "HUMBLE" },
+  { phrase: "WHATEVER YOU ARE BE A GOOD ONE AND STAY HUMBLE", clueText: "Opposite of proud", clueWord: "HUMBLE" },
   { phrase: "OPPORTUNITIES DO NOT HAPPEN YOU CREATE THEM YOURSELF", clueText: "Make something", clueWord: "CREATE" },
-
-  // 76 - 100: VERY HARD
-  { phrase: "PERSEVERANCE IS NOT A LONG RACE IT IS MANY SHORT RACES ONE AFTER ANOTHER", clueText: "Not tall or long", clueWord: "SHORT" },
-  { phrase: "THE GREATEST GLORY IN LIVING LIES NOT IN NEVER FALLING BUT IN RISING", clueText: "High honor", clueWord: "GLORY" },
-  { phrase: "TELL ME AND I FORGET TEACH ME AND I REMEMBER INVOLVE ME AND I LEARN", clueText: "Keep in memory", clueWord: "REMEMBER" },
-  { phrase: "IT IS ALWAYS IMPOSSIBLE UNTIL SOMEONE BRAVE ACTUALLY GETS IT DONE", clueText: "Cannot be done", clueWord: "IMPOSSIBLE" },
-  { phrase: "THE FUTURE BELONGS TO THOSE WHO BELIEVE IN THE BEAUTY OF THEIR DREAMS", clueText: "Time ahead", clueWord: "FUTURE" },
-  { phrase: "SUCCESS USUALLY COMES TO THOSE WHO ARE TOO BUSY TO BE LOOKING FOR IT", clueText: "Occupied", clueWord: "BUSY" },
-  { phrase: "DO NOT LET YESTERDAY TAKE UP TOO MUCH OF TODAY AND TOMORROW", clueText: "Day before today", clueWord: "YESTERDAY" },
+  { phrase: "PERSEVERANCE IS NOT A LONG RACE IT IS MANY SHORT RACES", clueText: "Opposite of long", clueWord: "SHORT" },
+  { phrase: "THE GREATEST GLORY IN LIVING LIES NOT IN NEVER FALLING", clueText: "High honor", clueWord: "GLORY" },
+  { phrase: "TELL ME AND I FORGET TEACH ME AND I REMEMBER", clueText: "Opposite of forget", clueWord: "REMEMBER" },
+  { phrase: "IT IS ALWAYS IMPOSSIBLE UNTIL SOMEONE BRAVE GETS IT DONE", clueText: "Opposite of possible", clueWord: "IMPOSSIBLE" },
+  { phrase: "THE FUTURE BELONGS TO THOSE WHO BELIEVE IN THEIR DREAMS", clueText: "Opposite of past", clueWord: "FUTURE" },
+  { phrase: "SUCCESS USUALLY COMES TO THOSE WHO ARE TOO BUSY", clueText: "Opposite of idle", clueWord: "BUSY" },
+  { phrase: "DO NOT LET YESTERDAY TAKE UP TOO MUCH OF TODAY", clueText: "Opposite of tomorrow", clueWord: "YESTERDAY" },
   { phrase: "YOU MISS ONE HUNDRED PERCENT OF THE SHOTS YOU NEVER TAKE", clueText: "Ten times ten", clueWord: "HUNDRED" },
-  { phrase: "WHETHER YOU THINK YOU CAN OR THINK YOU CANNOT YOU ARE RIGHT", clueText: "Correct", clueWord: "RIGHT" },
-  { phrase: "I HAVE NOT FAILED I HAVE JUST FOUND TEN THOUSAND WAYS THAT DO NOT WORK", clueText: "Discovered", clueWord: "FOUND" },
+  { phrase: "WHETHER YOU THINK YOU CAN OR CANNOT YOU ARE RIGHT", clueText: "Opposite of wrong", clueWord: "RIGHT" },
+  { phrase: "I HAVE NOT FAILED I HAVE JUST FOUND TEN THOUSAND WAYS", clueText: "Opposite of lost", clueWord: "FOUND" },
   { phrase: "A PERSON WHO NEVER MADE A MISTAKE NEVER TRIED ANYTHING NEW", clueText: "Human being", clueWord: "PERSON" },
-  { phrase: "THE ONLY LIMIT TO OUR REALIZATION OF TOMORROW WILL BE OUR DOUBTS", clueText: "Uncertainties", clueWord: "DOUBTS" },
+  { phrase: "THE ONLY LIMIT TO OUR REALIZATION WILL BE OUR DOUBTS", clueText: "Uncertainties", clueWord: "DOUBTS" },
   { phrase: "IT IS NEVER TOO LATE TO BE WHAT YOU MIGHT HAVE BEEN", clueText: "Possible past", clueWord: "MIGHT" },
-  { phrase: "EVERYTHING YOU HAVE EVER WANTED IS ON THE OTHER SIDE OF FEAR", clueText: "Being scared", clueWord: "FEAR" },
-  { phrase: "THE MAN WHO MOVES A MOUNTAIN BEGINS BY CARRYING AWAY SMALL STONES", clueText: "Huge peak", clueWord: "MOUNTAIN" },
+  { phrase: "EVERYTHING YOU HAVE EVER WANTED IS ON THE OTHER SIDE OF FEAR", clueText: "Opposite of courage", clueWord: "FEAR" },
+  { phrase: "THE MAN WHO MOVES A MOUNTAIN BEGINS WITH SMALL STONES", clueText: "Huge peak", clueWord: "MOUNTAIN" },
   { phrase: "GENIUS IS ONE PERCENT INSPIRATION AND NINETY NINE PERSPIRATION", clueText: "Brilliance", clueWord: "GENIUS" },
-  { phrase: "WE CANNOT SOLVE PROBLEMS WITH THE SAME THINKING WE USED TO CREATE THEM", clueText: "Find answers", clueWord: "SOLVE" },
-  { phrase: "ADVERSITY CAUSES SOME MEN TO BREAK AND OTHERS TO BREAK RECORDS", clueText: "Hardship", clueWord: "ADVERSITY" },
+  { phrase: "WE CANNOT SOLVE PROBLEMS WITH THE SAME THINKING", clueText: "Find answers", clueWord: "SOLVE" },
+  { phrase: "ADVERSITY CAUSES SOME MEN TO BREAK AND OTHERS TO RISE", clueText: "Hardship", clueWord: "ADVERSITY" },
   { phrase: "DISCIPLINE IS THE BRIDGE BETWEEN GOALS AND ACCOMPLISHMENT", clueText: "Connects two sides", clueWord: "BRIDGE" },
-  { phrase: "CURIOSITY ABOUT LIFE IN ALL OF ITS ASPECTS IS THE SECRET OF CREATORS", clueText: "Desire to know", clueWord: "CURIOSITY" },
-  { phrase: "THE DIFFERENCE BETWEEN ORDINARY AND EXTRAORDINARY IS THAT LITTLE EXTRA", clueText: "Beyond normal", clueWord: "EXTRAORDINARY" },
-  { phrase: "START WHERE YOU ARE USE WHAT YOU HAVE DO WHAT YOU CAN TODAY", clueText: "Begin", clueWord: "START" },
+  { phrase: "CURIOSITY ABOUT LIFE IS THE SECRET OF CREATORS", clueText: "Desire to know", clueWord: "CURIOSITY" },
+  { phrase: "THE DIFFERENCE BETWEEN ORDINARY AND EXTRAORDINARY IS EXTRA", clueText: "Beyond normal", clueWord: "EXTRAORDINARY" },
+  { phrase: "START WHERE YOU ARE USE WHAT YOU HAVE DO WHAT YOU CAN", clueText: "Opposite of stop", clueWord: "START" },
   { phrase: "WISDOM IS KNOWING WHAT TO DO NEXT VIRTUE IS DOING IT", clueText: "Moral goodness", clueWord: "VIRTUE" },
-  { phrase: "CRAFTSMANSHIP NAMES AN ENDURING BASIC HUMAN IMPULSE TO DO WORK WELL", clueText: "Lasting long", clueWord: "ENDURING" },
-  { phrase: "MASTERING OTHERS IS STRENGTH MASTERING YOURSELF IS TRUE POWER", clueText: "Physical might", clueWord: "STRENGTH" }
+  { phrase: "CRAFTSMANSHIP NAMES AN ENDURING BASIC HUMAN IMPULSE", clueText: "Lasting long", clueWord: "ENDURING" },
+  { phrase: "MASTERING OTHERS IS STRENGTH MASTERING YOURSELF IS POWER", clueText: "Physical might", clueWord: "STRENGTH" },
+  { phrase: "OPEN DOORS WAIT FOR THOSE WHO KNOCK WITH PATIENCE", clueText: "Opposite of closed", clueWord: "OPEN" },
+  { phrase: "A SINGLE SPARK CAN START A BRIGHT FIRE IN THE DARK", clueText: "Opposite of flame", clueWord: "SPARK" },
+  { phrase: "HONEST EFFORT BUILDS TRUST THAT LASTS FOR YEARS", clueText: "Opposite of doubt", clueWord: "TRUST" },
+  { phrase: "CURIOUS EYES DISCOVER TREASURES HIDDEN IN PLAIN SIGHT", clueText: "Rich prize", clueWord: "TREASURES" }
 ];
 
 /* ================= SOUND ENGINE ================= */
@@ -913,13 +910,52 @@ function toggleSound() {
   if (soundEnabled) sfx.click();
 }
 
-/* ================= GAME STATE ================= */
-const TOTAL_LEVELS = LEVELS_DATA.length;
-document.getElementById('home-level-count').textContent = `Solve clue by clue across ${TOTAL_LEVELS} levels`;
+/* ================= NO-REPEAT QUOTE DECK ================= */
+const TOTAL_LEVELS = 100;
+document.getElementById('home-level-count').textContent = `${QUOTES_POOL.length} unique quotes • Zero repeats`;
 
-let unlockedLevel = parseInt(localStorage.getItem('cwp_unlocked') || '1', 10);
-let completedLevels = JSON.parse(localStorage.getItem('cwp_completed') || '[]');
+let unlockedLevel = parseInt(localStorage.getItem('cwp_unlocked_v2') || '1', 10);
+let completedLevels = JSON.parse(localStorage.getItem('cwp_completed_v2') || '[]');
+let usedQuoteIndices = JSON.parse(localStorage.getItem('cwp_used_quotes_v2') || '[]');
+let levelQuoteMap = JSON.parse(localStorage.getItem('cwp_level_map_v2') || '{}');
+
+function getQuoteForLevel(lvlNum) {
+  if (levelQuoteMap[lvlNum] !== undefined && QUOTES_POOL[levelQuoteMap[lvlNum]]) {
+    return QUOTES_POOL[levelQuoteMap[lvlNum]];
+  }
+  const available = [];
+  for (let i = 0; i < QUOTES_POOL.length; i++) {
+    if (!usedQuoteIndices.includes(i)) available.push(i);
+  }
+  if (available.length === 0) {
+    usedQuoteIndices = [];
+    for (let i = 0; i < QUOTES_POOL.length; i++) available.push(i);
+  }
+  const chosen = available[Math.floor(Math.random() * available.length)];
+  levelQuoteMap[lvlNum] = chosen;
+  usedQuoteIndices.push(chosen);
+  localStorage.setItem('cwp_level_map_v2', JSON.stringify(levelQuoteMap));
+  localStorage.setItem('cwp_used_quotes_v2', JSON.stringify(usedQuoteIndices));
+  return QUOTES_POOL[chosen];
+}
+
+function resetUsedQuotes() {
+  usedQuoteIndices = [];
+  levelQuoteMap = {};
+  completedLevels = [];
+  unlockedLevel = 1;
+  localStorage.removeItem('cwp_used_quotes_v2');
+  localStorage.removeItem('cwp_level_map_v2');
+  localStorage.removeItem('cwp_completed_v2');
+  localStorage.removeItem('cwp_unlocked_v2');
+  sfx.click();
+  renderLevelGrid();
+  closeModal('settings-modal');
+}
+
+/* ================= GAME STATE ================= */
 let currentLevelIdx = 0;
+let activeQuoteData = null;
 
 let charToNum = {};
 let numToChar = {};
@@ -928,15 +964,12 @@ let prefilledNums = new Set();
 let selectedNum = null;
 let wrongNumFlash = null;
 
-// Step-by-Step Paheli Queue inside each level
 let levelSteps = [];
 let currentStepIdx = 0;
 
-// 3 Mistakes System
 const MAX_MISTAKES = 3;
 let mistakesCount = 0;
 
-// Wheel state
 let wheelLetters = [];
 let wheelRotation = 0;
 let isDragging = false;
@@ -987,11 +1020,11 @@ function renderLevelGrid() {
   }
 }
 
-/* ================= CIPHER & STEP GENERATOR ================= */
+/* ================= SHUFFLED CIPHER (NO A=1, B=2 CHEAT!) ================= */
 function startLevel(idx) {
   currentLevelIdx = idx;
   const lvlNum = idx + 1;
-  const data = LEVELS_DATA[idx];
+  activeQuoteData = getQuoteForLevel(lvlNum);
 
   mistakesCount = 0;
   wrongNumFlash = null;
@@ -999,27 +1032,37 @@ function startLevel(idx) {
 
   document.getElementById('level-header').textContent = `LEVEL ${lvlNum} • ${getDifficultyLabel(lvlNum)}`;
 
-  // Clear mapping: A=1, B=2 ... Z=26 (Easy to understand!)
+  // Collect unique letters in this quote + clue
+  const allLettersSet = new Set();
+  for (const ch of (activeQuoteData.phrase + activeQuoteData.clueWord)) {
+    if (ch >= 'A' && ch <= 'Z') allLettersSet.add(ch);
+  }
+  const uniqueLetters = Array.from(allLettersSet);
+
+  // Shuffle numbers 1..26 randomly so player CANNOT guess A=1, E=5
+  const pool = Array.from({ length: 26 }, (_, i) => i + 1);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
   charToNum = {};
   numToChar = {};
   userGuess = {};
   prefilledNums = new Set();
 
-  for (let i = 0; i < 26; i++) {
-    const ch = String.fromCharCode(65 + i);
-    const num = i + 1;
+  uniqueLetters.forEach((ch, i) => {
+    const num = pool[i];
     charToNum[ch] = num;
     numToChar[num] = ch;
-  }
+  });
 
-  // Build Step-by-Step Paheli queue for this level:
-  // Step 1: The main Clue (e.g. "After night" -> DAY)
-  // Next Steps: Words from the phrase one by one!
+  // Step-by-Step Paheli queue
   levelSteps = [
-    { tag: 'CLUE 1', text: data.clueText, word: data.clueWord }
+    { tag: 'PAHELI', text: activeQuoteData.clueText, word: activeQuoteData.clueWord }
   ];
-  const words = data.phrase.split(' ');
-  const usedWords = new Set([data.clueWord]);
+  const words = activeQuoteData.phrase.split(' ');
+  const usedWords = new Set([activeQuoteData.clueWord]);
   words.forEach((w, i) => {
     if (!usedWords.has(w) && w.length >= 2) {
       usedWords.add(w);
@@ -1032,22 +1075,16 @@ function startLevel(idx) {
   });
   currentStepIdx = 0;
 
-  // Build wheel letters (unique letters in level, max 16)
-  const allLettersSet = new Set();
-  for (const ch of (data.phrase + data.clueWord)) {
-    if (ch >= 'A' && ch <= 'Z') allLettersSet.add(ch);
-  }
-  const uniqueLetters = Array.from(allLettersSet);
+  // Build wheel letters (shuffled)
   const wheelSet = new Set(uniqueLetters);
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   for (const ch of alphabet) {
     if (wheelSet.size >= 16) break;
     wheelSet.add(ch);
   }
-  wheelLetters = Array.from(wheelSet);
+  wheelLetters = Array.from(wheelSet).sort(() => Math.random() - 0.5);
   wheelRotation = 0;
 
-  // Select first empty letter in the active clue step
   selectedNum = null;
   selectFirstEmptyInCurrentStep();
 
@@ -1067,9 +1104,7 @@ function selectFirstEmptyInCurrentStep() {
       }
     }
   }
-  // Fallback: first empty in phrase
-  const data = LEVELS_DATA[currentLevelIdx];
-  for (const ch of data.phrase) {
+  for (const ch of activeQuoteData.phrase) {
     if (ch >= 'A' && ch <= 'Z' && !userGuess[charToNum[ch]]) {
       selectedNum = charToNum[ch];
       return;
@@ -1103,11 +1138,10 @@ function updateHeartsUI() {
 
 /* ================= RENDER BOARD & CLUE ================= */
 function renderBoard() {
-  const data = LEVELS_DATA[currentLevelIdx];
   const board = document.getElementById('phrase-board');
   board.innerHTML = '';
 
-  const words = data.phrase.split(' ');
+  const words = activeQuoteData.phrase.split(' ');
   words.forEach(word => {
     const wordDiv = document.createElement('div');
     wordDiv.className = 'word-group';
@@ -1131,10 +1165,9 @@ function renderBoard() {
     board.appendChild(wordDiv);
   });
 
-  // Update Step Progress & Active Clue Banner
   const activeStep = levelSteps[currentStepIdx] || levelSteps[0];
   document.getElementById('step-info').textContent =
-    `Paheli ${currentStepIdx + 1} / ${levelSteps.length} • A=1, B=2 ... Z=26`;
+    `Paheli ${currentStepIdx + 1} / ${levelSteps.length} • Solve the riddle`;
   document.getElementById('clue-tag').textContent = activeStep.tag;
   document.getElementById('clue-text').textContent = activeStep.text;
 
@@ -1355,8 +1388,7 @@ function useHint() {
 }
 
 function checkWin() {
-  const data = LEVELS_DATA[currentLevelIdx];
-  for (const ch of (data.phrase + data.clueWord)) {
+  for (const ch of (activeQuoteData.phrase + activeQuoteData.clueWord)) {
     if (ch >= 'A' && ch <= 'Z') {
       if (userGuess[charToNum[ch]] !== ch) return false;
     }
@@ -1369,14 +1401,14 @@ function handleWin() {
   const lvlNum = currentLevelIdx + 1;
   if (!completedLevels.includes(lvlNum)) {
     completedLevels.push(lvlNum);
-    localStorage.setItem('cwp_completed', JSON.stringify(completedLevels));
+    localStorage.setItem('cwp_completed_v2', JSON.stringify(completedLevels));
   }
   if (lvlNum >= unlockedLevel && lvlNum < TOTAL_LEVELS) {
     unlockedLevel = lvlNum + 1;
-    localStorage.setItem('cwp_unlocked', String(unlockedLevel));
+    localStorage.setItem('cwp_unlocked_v2', String(unlockedLevel));
   }
 
-  document.getElementById('solved-quote-text').textContent = `"${LEVELS_DATA[currentLevelIdx].phrase}"`;
+  document.getElementById('solved-quote-text').textContent = `"${activeQuoteData.phrase}"`;
   setTimeout(() => {
     document.getElementById('win-modal').classList.add('active');
   }, 350);
